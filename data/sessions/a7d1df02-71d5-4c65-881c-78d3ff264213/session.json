@@ -1,0 +1,54 @@
+{
+  "formatVersion": 1,
+  "sessionId": "a7d1df02-71d5-4c65-881c-78d3ff264213",
+  "name": null,
+  "author": "Mrunal",
+  "handedness": "right",
+  "startedAt": "2026-11-22T15:05:57.531045-05:00",
+  "endedAt": null,
+  "notes": null,
+  "camera": {
+    "device": "index:0",
+    "index": 0,
+    "requested": {
+      "width": 640,
+      "height": 480,
+      "fps": 30.0
+    },
+    "actual": {
+      "width": 640,
+      "height": 480,
+      "fps": 21.491741803508607
+    }
+  },
+  "visionSettings": {
+    "hueCenter": 80,
+    "hueHalfWidth": 8,
+    "satMin": 95,
+    "satMax": 243,
+    "valMin": 181,
+    "valMax": 255,
+    "blurSize": 5,
+    "cleanupSize": 3,
+    "minArea": 0.0003,
+    "maxArea": 0.05,
+    "minRoundness": 0.6
+  },
+  "motionSettings": {
+    "startSpeed": 0.368,
+    "endSpeed": 0.073,
+    "startFrames": 2,
+    "endHoldS": 0.3,
+    "minDurationS": 0.3,
+    "maxDurationS": 4.0,
+    "minExtent": 0.1,
+    "lostTimeoutS": 0.25,
+    "smoothingFrames": 3
+  },
+  "clipPadding": {
+    "preS": 2.0,
+    "postS": 2.0
+  },
+  "highestSampleNumber": 0,
+  "profile": "Green Ball"
+}
