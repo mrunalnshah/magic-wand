@@ -1,0 +1,54 @@
+{
+  "formatVersion": 1,
+  "sessionId": "917a1fe3-25c9-40c7-a2a4-cfd80bdf159c",
+  "name": "a",
+  "author": "wen",
+  "handedness": "right",
+  "startedAt": "2026-12-03T14:38:40.674752-05:00",
+  "endedAt": "2026-12-03T14:40:07.012333-05:00",
+  "notes": null,
+  "camera": {
+    "device": "index:1",
+    "index": 1,
+    "requested": {
+      "width": 640,
+      "height": 480,
+      "fps": 30.0
+    },
+    "actual": {
+      "width": 640,
+      "height": 480,
+      "fps": 30.382823849819733
+    }
+  },
+  "visionSettings": {
+    "hueCenter": 175,
+    "hueHalfWidth": 10,
+    "satMin": 72,
+    "satMax": 255,
+    "valMin": 174,
+    "valMax": 255,
+    "blurSize": 5,
+    "cleanupSize": 3,
+    "minArea": 0.0003,
+    "maxArea": 0.05,
+    "minRoundness": 0.5
+  },
+  "motionSettings": {
+    "startSpeed": 0.25,
+    "endSpeed": 0.15,
+    "startFrames": 2,
+    "endHoldS": 0.3,
+    "minDurationS": 0.3,
+    "maxDurationS": 4.0,
+    "minExtent": 0.1,
+    "lostTimeoutS": 0.25,
+    "smoothingFrames": 3
+  },
+  "clipPadding": {
+    "preS": 2.0,
+    "postS": 2.0
+  },
+  "highestSampleNumber": 14,
+  "profile": null
+}
