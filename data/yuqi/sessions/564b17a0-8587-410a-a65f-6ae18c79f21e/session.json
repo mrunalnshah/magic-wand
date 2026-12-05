@@ -18,7 +18,7 @@
     "actual": {
       "width": 640,
       "height": 480,
-      "fps": 30.00003000003
+      "fps": 16.129032258091016
     }
   },
   "visionSettings": {
@@ -49,6 +49,6 @@
     "preS": 2.0,
     "postS": 2.0
   },
-  "highestSampleNumber": 1788,
+  "highestSampleNumber": 2235,
   "profile": "wand"
 }
