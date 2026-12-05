@@ -1,0 +1,54 @@
+{
+  "formatVersion": 1,
+  "sessionId": "ee3b0513-fcf4-4900-85ef-e3813a6d17a4",
+  "name": "Missing data",
+  "author": "vamship",
+  "handedness": "right",
+  "startedAt": "2026-12-04T22:35:16.517265-05:00",
+  "endedAt": "2026-12-04T22:48:24.880425-05:00",
+  "notes": "Session to capture samples that were rejected",
+  "camera": {
+    "device": "index:0",
+    "index": 0,
+    "requested": {
+      "width": 640,
+      "height": 480,
+      "fps": 30.0
+    },
+    "actual": {
+      "width": 640,
+      "height": 480,
+      "fps": 29.796489530814203
+    }
+  },
+  "visionSettings": {
+    "hueCenter": 17,
+    "hueHalfWidth": 8,
+    "satMin": 153,
+    "satMax": 255,
+    "valMin": 214,
+    "valMax": 255,
+    "blurSize": 5,
+    "cleanupSize": 3,
+    "minArea": 0.0003,
+    "maxArea": 0.05,
+    "minRoundness": 0.6
+  },
+  "motionSettings": {
+    "startSpeed": 0.417,
+    "endSpeed": 0.086,
+    "startFrames": 2,
+    "endHoldS": 0.3,
+    "minDurationS": 0.3,
+    "maxDurationS": 4.0,
+    "minExtent": 0.1,
+    "lostTimeoutS": 0.25,
+    "smoothingFrames": 3
+  },
+  "clipPadding": {
+    "preS": 2.0,
+    "postS": 2.0
+  },
+  "highestSampleNumber": 83,
+  "profile": "mac-camera-orange"
+}
