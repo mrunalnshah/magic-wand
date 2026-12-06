@@ -144,7 +144,7 @@ fields are snake case; in JSON and YAML they are camel case
 | TR-A9 | Reporter | Completed |
 | TR-K1 | SVM classifier | Completed |
 | TR-K2 | SVM trainer | Completed |
-| TR-K3 | SVM experiment definitions | In progress |
+| TR-K3 | SVM experiment definitions | Completed |
 | TR-V1 | End-to-end test | Completed |
 | TR-V2 | Real datasets | Not started |
 
@@ -1249,7 +1249,7 @@ needs at least 5 gestures of each label.
 ### TR-K3 SVM experiment definitions
 
 - **Type**: feat
-- **Status**: In progress
+- **Status**: Completed
 - **Depends on**: TR-K2, TR-V1
 - **Requirements**: R3.7, R4.3, N4, N5
 - **Design**: SVM 8, 9; TD 7
@@ -1306,15 +1306,15 @@ coarse candidate (`SVM` 8), which is part of TR-V2, not of this task.
 
 **Acceptance criteria.**
 
-- [ ] `experiments/svm/svm-coarse.json` and `experiments/svm/svm-fine.json`
+- [x] `experiments/svm/svm-coarse.json` and `experiments/svm/svm-fine.json`
       exist with the content above, and the definition loader accepts both.
-- [ ] The test loads every definition in `experiments/svm/` and checks every
+- [x] The test loads every definition in `experiments/svm/` and checks every
       candidate against the trainer's validation.
-- [ ] The reduced runs go through `explore` and `train` on synthetic data and
+- [x] The reduced runs go through `explore` and `train` on synthetic data and
       leave a run folder, a training report and a model that loads in the
       library.
-- [ ] The ranking of a stored run puts the lowest mean `log_loss` first.
-- [ ] The test uses no real data, needs no camera and finishes in seconds.
+- [x] The ranking of a stored run puts the lowest mean `log_loss` first.
+- [x] The test uses no real data, needs no camera and finishes in seconds.
 
 **Implementation notes.** Build the synthetic data with
 `write_synthetic_dataset` (TR-A1) and `training-data build`, as TR-V1 does,
