@@ -1,0 +1,33 @@
+{
+  "formatVersion": 1,
+  "name": "svm-fine",
+  "family": "svm",
+  "validation": {
+    "scheme": "kFold",
+    "folds": 5
+  },
+  "comparator": {
+    "name": "byMetric",
+    "settings": {
+      "metric": "log_loss",
+      "direction": "min"
+    }
+  },
+  "hyperparameters": {
+    "kernel": [
+      "rbf"
+    ],
+    "c": {
+      "min": 31.6,
+      "max": 316,
+      "count": 3,
+      "type": "log"
+    },
+    "gammaScale": {
+      "min": 0.215,
+      "max": 1.0,
+      "count": 3,
+      "type": "log"
+    }
+  }
+}
