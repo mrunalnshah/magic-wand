@@ -148,7 +148,7 @@ fields are snake case; in JSON and YAML they are camel case
 | TR-K3 | SVM experiment definitions | Completed |
 | TR-V1 | End-to-end test | Completed |
 | TR-V2 | Real datasets | Completed |
-| TR-V3 | Unseen author | Not started |
+| TR-V3 | Unseen author | In progress |
 
 Dependencies, in the order work can start:
 
@@ -1450,7 +1450,7 @@ from the explorations only.
 ### TR-V3 Unseen author
 
 - **Type**: test
-- **Status**: Not started
+- **Status**: In progress
 - **Depends on**: TR-V2
 - **Requirements**: N1, N2
 - **Design**: TD 5.3, 9.2, 9.3; `Arch` 2.3
