@@ -1393,20 +1393,53 @@ For the SVM family (`SVM` 8, 9):
 No decision uses the test set: the fine ranges and the chosen candidate come
 from the explorations only.
 
+**Results, SVM, 2026-12-05** (macOS laptop, seed 42, test fraction 0.2).
+
+- **Training data**: 7,101 accepted samples from 41 sessions of 4 authors
+  (1,009 to 1,020 per label), fingerprint `6bfd0c2d772c`. `build` took
+  9 s, most of it building matplotlib's font cache; `check` passes. The
+  training set has 5,680 gestures and the test set 1,421.
+- **Coarse exploration** `20261205-214336-svm-coarse`: 16 candidates x 3
+  folds in 86 s. Best: `c` 100, `gammaScale` 0.464, mean log loss 0.0178
+  (+/- 0.0020), accuracy 0.9967. Every candidate converged; fits took 0.2
+  to 3 s. `c` 100 was the top of the coarse grid.
+- **Fine exploration** `20261205-214535-svm-fine`, after centering
+  `svm-fine.json` on the coarse best (`c` 31.6 to 316, `gammaScale` 0.215
+  to 1.0): 9 candidates x 5 folds in 24 s. Best: `c` 99.9, `gammaScale`
+  0.464, mean log loss 0.0148 (+/- 0.0018). `c` 316 scores the same, and
+  the top five are within one standard deviation of each other.
+- **Chosen hyperparameters**: `kernel` `rbf`, `c` 99.93, `gammaScale`
+  0.4637 (gamma 0.00244), `classWeight` `none`, `tolerance` 0.001.
+- **Final training** `svm-20261205-214608`, 3 s. Test set: accuracy
+  0.9986, macro F1 0.9986, log loss 0.0125, mean label AUC 0.9999,
+  rejection AUC 0.9986; 2 of 1,421 spells wrong (expelliarmus and
+  silencio, both taken for revelio). The lowest threshold with backward
+  false triggers at or below 0.05 is 0.81; at 0.8, 99.6% of spells are
+  recognized and 0.3% missed.
+- **Model**: 492 support vectors (8.7% of the training set), 724 KB on
+  disk. It loads and predicts one gesture in 0.24 ms in an environment with
+  only `wand-core` installed (`uv run --isolated --no-project --with ./lib`),
+  where scikit-learn cannot be imported.
+- **Speed**: both explorations are far below the estimate of `SVM` 9 (4 to
+  14 minutes each): a fit costs 0.2 to 3 s, not 5 to 18 s.
+- **Caveat**: the split is random over all samples, so samples of one
+  session are on both sides of it (`Arch` 2.3). The scores are likely
+  higher than for a person the classifier has not seen.
+
 **Acceptance criteria.**
 
-- [ ] `training-data build` on the real datasets takes seconds and its
+- [x] `training-data build` on the real datasets takes seconds and its
       `check` passes; the counts in `summary` match the datasets.
-- [ ] An exploration and a training run complete for each implemented family;
+- [x] An exploration and a training run complete for each implemented family;
       reports and models are in `reports/` and `models/`.
-- [ ] The exploration times are reasonable on a laptop (N4); slow ones are
+- [x] The exploration times are reasonable on a laptop (N4); slow ones are
       noted.
 - [ ] A person reads one exploration report and one training report and
       confirms they are understandable.
-- [ ] The committed `training-data/` matches the committed datasets (`check`
+- [x] The committed `training-data/` matches the committed datasets (`check`
       passes) before a pull request merges.
-- [ ] SVM: the coarse and the fine explorations and the training run
+- [x] SVM: the coarse and the fine explorations and the training run
       complete; their times, the chosen hyperparameters and the test results
       are recorded.
-- [ ] SVM: the saved model loads and predicts with only `wand-core`
+- [x] SVM: the saved model loads and predicts with only `wand-core`
       installed, and scikit-learn cannot be imported there.
