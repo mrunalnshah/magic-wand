@@ -142,7 +142,7 @@ fields are snake case; in JSON and YAML they are camel case
 | TR-A7 | Evaluator | Completed |
 | TR-A8 | Final training and models | Completed |
 | TR-A9 | Reporter | Completed |
-| TR-K1 | SVM classifier | Not started |
+| TR-K1 | SVM classifier | In progress |
 | TR-K2 | SVM trainer | Not started |
 | TR-K3 | SVM experiment definitions | Not started |
 | TR-V1 | End-to-end test | Completed |
@@ -979,7 +979,7 @@ experiment definitions.
 ### TR-K1 SVM classifier
 
 - **Type**: feat
-- **Status**: Not started
+- **Status**: In progress
 - **Depends on**: TR-L2
 - **Requirements**: R3.5, R6.8, N6
 - **Design**: SVM 2, 7; Lib 13
