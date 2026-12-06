@@ -143,7 +143,7 @@ fields are snake case; in JSON and YAML they are camel case
 | TR-A8 | Final training and models | Completed |
 | TR-A9 | Reporter | Completed |
 | TR-K1 | SVM classifier | Completed |
-| TR-K2 | SVM trainer | In progress |
+| TR-K2 | SVM trainer | Completed |
 | TR-K3 | SVM experiment definitions | Not started |
 | TR-V1 | End-to-end test | Completed |
 | TR-V2 | Real datasets | Not started |
@@ -1122,7 +1122,7 @@ scikit-learn is tested in TR-K2, because the library has no scikit-learn.
 ### TR-K2 SVM trainer
 
 - **Type**: feat
-- **Status**: In progress
+- **Status**: Completed
 - **Depends on**: TR-K1, TR-A3
 - **Requirements**: R3.1 to R3.7, N1, N2, N5
 - **Design**: SVM 3 to 6, 7.1; TD 6
@@ -1207,32 +1207,32 @@ which is a design change.
 
 **Acceptance criteria.**
 
-- [ ] `validate` fills in the defaults of the table, and rejects an unknown
+- [x] `validate` fills in the defaults of the table, and rejects an unknown
       name, a wrong kind (`c` given as a string) and each out-of-range value
       (`c` 0, `gamma_scale` 2000, `kernel` `"poly"`, `class_weight`
       `"auto"`, `tolerance` 1), each with an error naming the hyperparameter.
-- [ ] On synthetic gestures of three well separated labels (190 features, at
+- [x] On synthetic gestures of three well separated labels (190 features, at
       least 20 per label), the trainer reaches an accuracy of at least 0.9 on
       a separate evaluation set, with each kernel.
-- [ ] For the same fitted model, the library classifier's probabilities equal
+- [x] For the same fitted model, the library classifier's probabilities equal
       scikit-learn's `predict_proba` on the standardized gestures within 1e-6,
       for 2, 3 and 4 labels and both kernels.
-- [ ] The stored mean and scale equal those of the training set; a different
+- [x] The stored mean and scale equal those of the training set; a different
       evaluation set does not change them; a constant feature gets a scale of
       1.
-- [ ] The same seed gives the same metrics (apart from the two timings) and
+- [x] The same seed gives the same metrics (apart from the two timings) and
       identical arrays.
-- [ ] The metrics include the standard ones and `support_vectors`,
+- [x] The metrics include the standard ones and `support_vectors`,
       `support_vector_share` and `converged`. `converged` is 1.0 on the
       synthetic set and 0.0 when the test lowers the iteration cap to 1.
-- [ ] A saved model loads with the library's `load`, and its probabilities on
+- [x] A saved model loads with the library's `load`, and its probabilities on
       the evaluation set equal the trainer's.
-- [ ] A training set with one label is rejected with a clear error.
-- [ ] After `main()` has run any command, `trainer_families()` includes
+- [x] A training set with one label is rejected with a clear error.
+- [x] After `main()` has run any command, `trainer_families()` includes
       `svm`.
-- [ ] scikit-learn is declared in `training/pyproject.toml` and nowhere in
+- [x] scikit-learn is declared in `training/pyproject.toml` and nowhere in
       `lib`; `uv.lock` is up to date and committed.
-- [ ] The tests use small sets and finish in seconds.
+- [x] The tests use small sets and finish in seconds.
 
 **Implementation notes.** `wand_train/trainers/svm.py` and
 `wand_train/trainers/builtin.py`. The fitted `SVC` has `classes_`,
