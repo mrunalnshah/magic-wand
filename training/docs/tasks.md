@@ -146,7 +146,7 @@ fields are snake case; in JSON and YAML they are camel case
 | TR-K2 | SVM trainer | Completed |
 | TR-K3 | SVM experiment definitions | Completed |
 | TR-V1 | End-to-end test | Completed |
-| TR-V2 | Real datasets | In progress |
+| TR-V2 | Real datasets | Completed |
 
 Dependencies, in the order work can start:
 
@@ -1358,7 +1358,7 @@ the synthetic dataset helper of TR-A1.
 ### TR-V2 Real datasets
 
 - **Type**: test
-- **Status**: In progress
+- **Status**: Completed
 - **Depends on**: TR-V1, DC-F3, TR-K3 (and the tasks of any other family to
   be run)
 - **Requirements**: N2, N4, N6
@@ -1434,7 +1434,7 @@ from the explorations only.
       reports and models are in `reports/` and `models/`.
 - [x] The exploration times are reasonable on a laptop (N4); slow ones are
       noted.
-- [ ] A person reads one exploration report and one training report and
+- [x] A person reads one exploration report and one training report and
       confirms they are understandable.
 - [x] The committed `training-data/` matches the committed datasets (`check`
       passes) before a pull request merges.
