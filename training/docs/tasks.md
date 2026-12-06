@@ -142,7 +142,7 @@ fields are snake case; in JSON and YAML they are camel case
 | TR-A7 | Evaluator | Completed |
 | TR-A8 | Final training and models | Completed |
 | TR-A9 | Reporter | Completed |
-| TR-K1 | SVM classifier | In progress |
+| TR-K1 | SVM classifier | Completed |
 | TR-K2 | SVM trainer | Not started |
 | TR-K3 | SVM experiment definitions | Not started |
 | TR-V1 | End-to-end test | Completed |
@@ -979,7 +979,7 @@ experiment definitions.
 ### TR-K1 SVM classifier
 
 - **Type**: feat
-- **Status**: In progress
+- **Status**: Completed
 - **Depends on**: TR-L2
 - **Requirements**: R3.5, R6.8, N6
 - **Design**: SVM 2, 7; Lib 13
@@ -1083,30 +1083,30 @@ classifier file error):
 
 **Acceptance criteria.**
 
-- [ ] A hand-built two-label model (a few support vectors, `points` 3 so a
+- [x] A hand-built two-label model (a few support vectors, `points` 3 so a
       gesture has 7 numbers, a non-zero mean and a scale other than 1) gives
       decision values and pairwise probabilities equal to hand-computed
       values within 1e-12, for both kernels. With two labels, the probability
       of label 0 is within 1e-3 of the limited pairwise probability r_01 (the
       coupling stops within its tolerance, so it is not exact).
-- [ ] The decision values of a hand-built three-label model equal
+- [x] The decision values of a hand-built three-label model equal
       hand-computed values, which checks the pair order and the layout of the
       dual coefficients.
-- [ ] Coupling consistent pairwise probabilities, r_ij = p_i / (p_i + p_j)
+- [x] Coupling consistent pairwise probabilities, r_ij = p_i / (p_i + p_j)
       for a known distribution p of 3 and of 4 labels, returns p within 1e-3.
-- [ ] Probabilities have one row per gesture and one column per label, each
+- [x] Probabilities have one row per gesture and one column per label, each
       row sums to 1, and a batch equals its gestures predicted one at a time
       exactly.
-- [ ] A folder written by the test (`classifier.json` with 64 points,
+- [x] A folder written by the test (`classifier.json` with 64 points,
       `model.json`, `model.npz`) loads with `load` after only importing the
       library's classifiers package, and predicts the same as the in-memory
       classifier built from the same `SvmModel`.
-- [ ] Each loading problem listed above is rejected with a clear error (one
+- [x] Each loading problem listed above is rejected with a clear error (one
       test each).
-- [ ] In a subprocess where importing scikit-learn fails (for example with
+- [x] In a subprocess where importing scikit-learn fails (for example with
       `sys.modules["sklearn"] = None` before any import), a saved SVM loads
       and predicts. Nothing in `lib/src` imports `sklearn` or `wand_train`.
-- [ ] All existing library tests still pass with the family registered.
+- [x] All existing library tests still pass with the family registered.
 
 **Implementation notes.** `wand_core/classifiers/svm.py`, registered from
 `wand_core/classifiers/__init__.py` after the other imports (import from the
