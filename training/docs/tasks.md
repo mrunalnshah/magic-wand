@@ -143,7 +143,7 @@ fields are snake case; in JSON and YAML they are camel case
 | TR-A8 | Final training and models | Completed |
 | TR-A9 | Reporter | Completed |
 | TR-K1 | SVM classifier | Completed |
-| TR-K2 | SVM trainer | Not started |
+| TR-K2 | SVM trainer | In progress |
 | TR-K3 | SVM experiment definitions | Not started |
 | TR-V1 | End-to-end test | Completed |
 | TR-V2 | Real datasets | Not started |
@@ -1122,7 +1122,7 @@ scikit-learn is tested in TR-K2, because the library has no scikit-learn.
 ### TR-K2 SVM trainer
 
 - **Type**: feat
-- **Status**: Not started
+- **Status**: In progress
 - **Depends on**: TR-K1, TR-A3
 - **Requirements**: R3.1 to R3.7, N1, N2, N5
 - **Design**: SVM 3 to 6, 7.1; TD 6
