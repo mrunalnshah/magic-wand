@@ -144,7 +144,7 @@ fields are snake case; in JSON and YAML they are camel case
 | TR-A9 | Reporter | Completed |
 | TR-K1 | SVM classifier | Completed |
 | TR-K2 | SVM trainer | Completed |
-| TR-K3 | SVM experiment definitions | Not started |
+| TR-K3 | SVM experiment definitions | In progress |
 | TR-V1 | End-to-end test | Completed |
 | TR-V2 | Real datasets | Not started |
 
@@ -1249,7 +1249,7 @@ needs at least 5 gestures of each label.
 ### TR-K3 SVM experiment definitions
 
 - **Type**: feat
-- **Status**: Not started
+- **Status**: In progress
 - **Depends on**: TR-K2, TR-V1
 - **Requirements**: R3.7, R4.3, N4, N5
 - **Design**: SVM 8, 9; TD 7
