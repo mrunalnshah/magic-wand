@@ -1085,9 +1085,10 @@ classifier file error):
 
 - [ ] A hand-built two-label model (a few support vectors, `points` 3 so a
       gesture has 7 numbers, a non-zero mean and a scale other than 1) gives
-      decision values and probabilities equal to hand-computed values within
-      1e-12, for both kernels. With two labels, the probability of label 0
-      equals the limited pairwise probability r_01.
+      decision values and pairwise probabilities equal to hand-computed
+      values within 1e-12, for both kernels. With two labels, the probability
+      of label 0 is within 1e-3 of the limited pairwise probability r_01 (the
+      coupling stops within its tolerance, so it is not exact).
 - [ ] The decision values of a hand-built three-label model equal
       hand-computed values, which checks the pair order and the layout of the
       dual coefficients.
