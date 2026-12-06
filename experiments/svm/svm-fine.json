@@ -9,7 +9,7 @@
   },
   "hyperparameters": {
     "kernel": ["rbf"],
-    "c": {"min": 0.316, "max": 3.16, "count": 3, "type": "log"},
-    "gammaScale": {"min": 0.464, "max": 2.15, "count": 3, "type": "log"}
+    "c": {"min": 31.6, "max": 316, "count": 3, "type": "log"},
+    "gammaScale": {"min": 0.215, "max": 1.0, "count": 3, "type": "log"}
   }
 }
