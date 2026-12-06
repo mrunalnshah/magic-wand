@@ -148,7 +148,7 @@ fields are snake case; in JSON and YAML they are camel case
 | TR-K3 | SVM experiment definitions | Completed |
 | TR-V1 | End-to-end test | Completed |
 | TR-V2 | Real datasets | Completed |
-| TR-V3 | Unseen author | In progress |
+| TR-V3 | Unseen author | Completed |
 
 Dependencies, in the order work can start:
 
@@ -1450,7 +1450,7 @@ from the explorations only.
 ### TR-V3 Unseen author
 
 - **Type**: test
-- **Status**: In progress
+- **Status**: Completed
 - **Depends on**: TR-V2
 - **Requirements**: N1, N2
 - **Design**: TD 5.3, 9.2, 9.3; `Arch` 2.3
@@ -1528,15 +1528,15 @@ model.
 
 **Acceptance criteria.**
 
-- [ ] For each author, a model trained on the other authors with the TR-V2
+- [x] For each author, a model trained on the other authors with the TR-V2
       hyperparameters is evaluated on all the held-out author's gestures,
       spells and backward.
-- [ ] No hyperparameter or threshold is chosen from a held-out author.
-- [ ] Each author's accuracy, macro F1, log loss and rejection AUC, and
+- [x] No hyperparameter or threshold is chosen from a held-out author.
+- [x] Each author's accuracy, macro F1, log loss and rejection AUC, and
       their mean, are recorded in this task next to the TR-V2 results.
-- [ ] The rates at the TR-V2 threshold, the per-label recall and the main
+- [x] The rates at the TR-V2 threshold, the per-label recall and the main
       confusions are recorded.
-- [ ] The training tool, the library and `models/` are unchanged.
+- [x] The training tool, the library and `models/` are unchanged.
 
 **Implementation notes.** Run the script with `uv run python`. A sketch,
 with `hyperparameters` the snake case values of the TR-V2 model:
