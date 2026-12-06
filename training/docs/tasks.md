@@ -1,6 +1,6 @@
 # Training Subsystem - Tasks
 
-> **Version** 2 | **Updated** 2026-11-27 | **Approved**
+> **Version** 3 | **Updated** 2026-12-05 | **Draft**
 
 ## 1. Overview
 
@@ -13,22 +13,24 @@ for exact definitions.
 
 After reading it you will know what has to be built, how each piece is judged
 to be done, the order in which the pieces depend on each other, and where each
-piece is specified. Section 4 shows that every part of the approved design is
-covered by at least one task.
+piece is specified. Section 4 shows that every part of the training design
+and of each family design is covered by at least one task.
 
 The work covers the shared library's normalizer and classifier loading
 (`wand-core`), and the training tool (`wand-train`). The tasks for the dataset
 layout and the dataset discovery that training needs are in
 `data-collection/docs/tasks.md` (DC-F3 and DC-L12).
 
-**Families are not tasked yet.** The classifier families are open
-(`docs/architecture.md`, section 3.2). The tasks here build the framework,
-and test it with a fake family. Before a real family such as Naive Bayes, an
-SVM, a random forest or an MLP is implemented, it needs a design document of
-its own (`training/docs/design.md`, section 14), and then tasks for its
-trainer, its classifier and its experiment definition. Those documents and
-tasks are added when the families are brought in, and they are needed before
-exploration and training can be run on real data (TR-V2).
+**Families.** The classifier families are open (`docs/architecture.md`,
+section 3.2). The framework tasks build the training tool and test it with a
+fake family. A real family needs a design document of its own
+(`training/docs/design.md`, section 14), and then tasks for its classifier,
+its trainer and its experiment definitions, under a group letter of its own.
+The support vector machine is designed in `training/docs/family-svm.md` and
+tasked in section 9 (group `K`, TR-K1 to TR-K3). Other families, such as
+Naive Bayes, a random forest or an MLP, get their design and tasks when they
+are brought in. At least one family is needed before exploration and training
+can be run on real data (TR-V2).
 
 ## 2. How to use this document
 
@@ -61,6 +63,7 @@ Short names are used for documents:
 - **Lib**: `lib/docs/design.md`
 - **DH**: `docs/data-handling.md`
 - **Arch**: `docs/architecture.md`
+- **SVM**: `training/docs/family-svm.md`
 
 ### 2.3 Technology and layout (suggested)
 
@@ -77,9 +80,10 @@ Short names are used for documents:
 ```text
 lib/src/wand_core/
   normalize.py                       (the normalizer)
-  classifiers/  base.py  registry.py  files.py
+  classifiers/  base.py  registry.py  files.py  svm.py
 
 experiments/<family>/<name>.json   (experiment definitions)
+experiments/svm/  svm-coarse.json  svm-fine.json
 
 training/
   CLAUDE.md
@@ -87,6 +91,7 @@ training/
     cli.py  definitions.py  evaluate.py  models.py
     data/       builder.py  format.py  gestureset.py
     trainers/   base.py  metrics.py  registry.py  fake.py
+                builtin.py  svm.py
     explore/    enumerate.py  comparator.py  explorer.py  runs.py
     reports/    exploration.py  training.py  figures.py  index.py
   tests/
@@ -137,6 +142,9 @@ fields are snake case; in JSON and YAML they are camel case
 | TR-A7 | Evaluator | Completed |
 | TR-A8 | Final training and models | Completed |
 | TR-A9 | Reporter | Completed |
+| TR-K1 | SVM classifier | Not started |
+| TR-K2 | SVM trainer | Not started |
+| TR-K3 | SVM experiment definitions | Not started |
 | TR-V1 | End-to-end test | Completed |
 | TR-V2 | Real datasets | Not started |
 
@@ -156,11 +164,23 @@ Dependencies, in the order work can start:
                                           TR-A9 --> TR-V1 --> TR-V2
 ```
 
+The SVM family (section 9) joins the framework at three points, and TR-V2
+needs it:
+
+```text
+ TR-L2 --> TR-K1 --+
+                   v
+ TR-A3 ---------> TR-K2 --+
+                          v
+ TR-V1 -----------------> TR-K3 --> TR-V2
+```
+
 ## 4. Coverage of the design
 
-Every part of the approved design is assigned to at least one task.
+Every part of the training design and of the SVM family design is assigned
+to at least one task.
 
-| TD section | Tasks |
+| Design section | Tasks |
 |---|---|
 | 2 Components | TR-A1 to TR-A9 |
 | 3 Classes | TR-A2, TR-A3, TR-A5, TR-A7, TR-L2 |
@@ -168,24 +188,33 @@ Every part of the approved design is assigned to at least one task.
 | 5.1 Normalization | TR-L1 |
 | 5.2 Format | TR-A1 |
 | 5.3 Access and splitting | TR-A2 |
-| 6 Trainers | TR-A3, and the family tasks to come |
-| 7 Experiment definitions | TR-A4 |
+| 6 Trainers | TR-A3, TR-K2 |
+| 7 Experiment definitions | TR-A4, TR-K3 |
 | 8 Explorer | TR-A5, TR-A6 |
 | 9 Final training and evaluation | TR-A7, TR-A8 |
 | 10 Reports and models | TR-A8, TR-A9 |
 | 11 Commands | TR-A1, TR-A6, TR-A8, TR-A9 |
 | 12 Testing | each task, TR-V1 |
+| SVM 2 Model | TR-K1, TR-K2 |
+| SVM 3 Hyperparameters | TR-K2 |
+| SVM 4 Training | TR-K2 |
+| SVM 5 Learning from data | TR-K2 |
+| SVM 6 Metrics | TR-K2 |
+| SVM 7 Saved model and inference | TR-K1, TR-K2 |
+| SVM 8 Experiment definitions | TR-K3 |
+| SVM 9 Cost of an exploration | TR-K3, TR-V2 |
+| SVM 11 Tests | TR-K1, TR-K2, TR-K3 |
 
 | Requirement | Tasks |
 |---|---|
 | R1 Training data | TR-L1, TR-A1 |
 | R2 Access | TR-A2 |
-| R3 Trainers | TR-A3, TR-L2 |
-| R4 Experiment definitions | TR-A4 |
+| R3 Trainers | TR-A3, TR-L2, TR-K1, TR-K2 |
+| R4 Experiment definitions | TR-A4, TR-K3 |
 | R5 Exploration | TR-A5, TR-A6 |
-| R6 Training and evaluation | TR-A7, TR-A8 |
+| R6 Training and evaluation | TR-A7, TR-A8, TR-K1 |
 | R7 Reports and models | TR-A8, TR-A9 |
-| N1 to N6 | TR-A1 to TR-A9, TR-V1 |
+| N1 to N6 | TR-A1 to TR-A9, TR-K1 to TR-K3, TR-V1 |
 
 ## 5. Documentation tasks
 
@@ -206,7 +235,8 @@ Every part of the approved design is assigned to at least one task.
 - **Type**: docs
 - **Status**: In progress
 - **Description**: This document. Family designs and the tasks for the
-  families are added later, as described in section 1.
+  families are added as described in section 1; the SVM family's tasks are
+  in section 9.
 
 ## 6. Foundation tasks
 
@@ -940,7 +970,355 @@ explorations and training runs.
 plain string formatting. Keep every line of generated text reasonable;
 generated reports are not subject to the 80 column rule.
 
-## 9. Verification tasks
+## 9. SVM family tasks
+
+The support vector machine family (`SVM`) has its own group letter, `K`
+(kernel machine). TR-K1 is the library side, TR-K2 the trainer and TR-K3 the
+experiment definitions.
+
+### TR-K1 SVM classifier
+
+- **Type**: feat
+- **Status**: Not started
+- **Depends on**: TR-L2
+- **Requirements**: R3.5, R6.8, N6
+- **Design**: SVM 2, 7; Lib 13
+
+**Description.** Implement the library side of the SVM family (`SVM` 7) in
+`wand-core`: a classifier that loads a saved SVM and predicts probabilities
+with numpy alone. It holds no training code, saves nothing and never imports
+scikit-learn.
+
+**Saved form.** A saved SVM classifier is a folder with three files:
+
+- `classifier.json` (TR-L2), with `family` `"svm"` and `labels`, the k label
+  ids in probability order. The common checks of `load` apply.
+- `model.json`, with camel case keys: `formatVersion` (1), `kernel` (`"rbf"`
+  or `"linear"`) and `gamma` (a number above 0, present for both kernels; the
+  linear kernel ignores it).
+- `model.npz`, a compressed numpy archive of plain numeric arrays, with no
+  pickled objects. With k labels, p = k(k-1)/2 pairs, n support vectors and f
+  features (f is the normalized gesture length for the classifier's `points`,
+  190 for the default):
+
+  | Array | Shape | Type | Content |
+  |---|---|---|---|
+  | `featureMean` | f | float64 | Mean of each feature |
+  | `featureScale` | f | float64 | Scale of each feature, all above 0 |
+  | `supportVectors` | n x f | float64 | Support vectors, standardized |
+  | `supportCounts` | k | integer | Support vectors of each label |
+  | `dualCoefficients` | (k-1) x n | float64 | libsvm layout (below) |
+  | `intercepts` | p | float64 | Intercept of each pair |
+  | `pairwiseA` | p | float64 | Sigmoid A of each pair |
+  | `pairwiseB` | p | float64 | Sigmoid B of each pair |
+
+The support vectors are grouped by label in label order: the first
+`supportCounts[0]` rows belong to label 0, the next `supportCounts[1]` to
+label 1, and so on. The pairs are numbered in the order (0, 1), (0, 2), ...,
+(0, k-1), (1, 2), ..., (k-2, k-1), by label index.
+
+**Prediction.** For a batch of normalized gestures (one row each):
+
+1. Standardize: subtract `featureMean` and divide by `featureScale`, giving
+   z for each gesture.
+2. Compute the kernel between every z and every support vector s: for `rbf`,
+   exp(-gamma * |z - s|^2); for `linear`, the dot product z . s.
+3. For each pair (i, j) with i < j and pair number q, the decision value is
+   the sum, over the support vectors s of label i, of
+   `dualCoefficients[j-1, s]` times the kernel value, plus the sum, over the
+   support vectors s of label j, of `dualCoefficients[i, s]` times the kernel
+   value, plus `intercepts[q]`. A positive value favors label i.
+4. The pairwise probability that i beats j is r_ij = 1 / (1 + exp(t)) with
+   t = `pairwiseA[q]` * decision value + `pairwiseB[q]`, computed so that it
+   cannot overflow, then limited to the range 1e-7 to 1 - 1e-7. r_ji is
+   1 - r_ij.
+5. Combine the pairwise probabilities of each gesture into one probability
+   per label by pairwise coupling, exactly as libsvm's multiclass probability
+   (Wu, Lin and Weng 2004, method 2): Q[t, t] is the sum over j != t of
+   r_jt^2, and Q[t, j] is -r_jt * r_tj for j != t. Start with p = 1/k for
+   every label. Repeat at most max(100, k) times: compute Qp = Q p and
+   pQp = p . Qp; stop if the largest |Qp[t] - pQp| is below 0.005 / k;
+   otherwise, for each t in order: diff = (pQp - Qp[t]) / Q[t, t];
+   p[t] += diff; pQp = (pQp + diff * (diff * Q[t, t] + 2 * Qp[t])) /
+   (1 + diff)^2; then for every j, Qp[j] = (Qp[j] + diff * Q[t, j]) /
+   (1 + diff) and p[j] = p[j] / (1 + diff).
+
+The result has one row per gesture and one column per label, in the label
+order of `classifier.json`, and each row sums to 1. A batch gives the same
+result as its gestures one at a time.
+
+**Interface.** The family is the module `wand_core.classifiers.svm`. It
+exposes, for the trainer of TR-K2:
+
+- constants `FAMILY` (`"svm"`), `MODEL_FILE` (`"model.json"`), `ARRAYS_FILE`
+  (`"model.npz"`), `MODEL_FORMAT_VERSION` (1) and `ARRAY_NAMES` (the camel
+  case array names of the table above, in that order);
+- `SvmModel`, a value holding `kernel`, `gamma` and the eight arrays as
+  snake case fields (`feature_mean`, `feature_scale`, `support_vectors`,
+  `support_counts`, `dual_coefficients`, `intercepts`, `pairwise_a`,
+  `pairwise_b`), with a check, given the number of labels and of features,
+  that raises a clear error for any of the problems listed under loading;
+- `SvmClassifier`, a subclass of the TR-L2 classifier, built in memory from
+  an `SvmModel`, the labels, the points and the extra fields. Besides the
+  probabilities of TR-L2 it gives the decision values of a batch (one row per
+  gesture, one column per pair, in pair order).
+
+**Registration.** Importing the library's classifiers package registers the
+loader of `"svm"` with the classifier registry (TR-L2), so `load(folder)`
+loads a saved SVM with no other setup.
+
+**Loading** reads `classifier.json` (the common checks), then `model.json` and
+`model.npz`. It rejects each of the following with an invalid classifier file
+error that names the file and the problem (a missing file gives a missing
+classifier file error):
+
+- a `formatVersion` in `model.json` other than 1, a `kernel` other than
+  `rbf` or `linear`, or a `gamma` that is not a number above 0;
+- a missing array, or an array whose shape does not match k (from the labels
+  of `classifier.json`), p, n (the sum of `supportCounts`) and f;
+- `supportCounts` that are negative or do not add up to the number of rows of
+  `supportVectors`;
+- a `featureScale` value of 0 or less;
+- an archive that holds pickled objects.
+
+**Acceptance criteria.**
+
+- [ ] A hand-built two-label model (a few support vectors, `points` 3 so a
+      gesture has 7 numbers, a non-zero mean and a scale other than 1) gives
+      decision values and probabilities equal to hand-computed values within
+      1e-12, for both kernels. With two labels, the probability of label 0
+      equals the limited pairwise probability r_01.
+- [ ] The decision values of a hand-built three-label model equal
+      hand-computed values, which checks the pair order and the layout of the
+      dual coefficients.
+- [ ] Coupling consistent pairwise probabilities, r_ij = p_i / (p_i + p_j)
+      for a known distribution p of 3 and of 4 labels, returns p within 1e-3.
+- [ ] Probabilities have one row per gesture and one column per label, each
+      row sums to 1, and a batch equals its gestures predicted one at a time
+      exactly.
+- [ ] A folder written by the test (`classifier.json` with 64 points,
+      `model.json`, `model.npz`) loads with `load` after only importing the
+      library's classifiers package, and predicts the same as the in-memory
+      classifier built from the same `SvmModel`.
+- [ ] Each loading problem listed above is rejected with a clear error (one
+      test each).
+- [ ] In a subprocess where importing scikit-learn fails (for example with
+      `sys.modules["sklearn"] = None` before any import), a saved SVM loads
+      and predicts. Nothing in `lib/src` imports `sklearn` or `wand_train`.
+- [ ] All existing library tests still pass with the family registered.
+
+**Implementation notes.** `wand_core/classifiers/svm.py`, registered from
+`wand_core/classifiers/__init__.py` after the other imports (import from the
+submodules, not the package, to avoid a cycle). Read `model.npz` with
+`numpy.load(..., allow_pickle=False)`; it raises `ValueError` for pickled
+data. Read `model.json` with the library's casing helpers. For the RBF kernel,
+|z - s|^2 = |z|^2 + |s|^2 - 2 z . s, clamped at 0. For the sigmoid, follow
+libsvm: if t >= 0 use exp(-t) / (1 + exp(-t)), else 1 / (1 + exp(t)). The
+coupling stops per gesture; a vectorized version must freeze the rows that
+have stopped so that a batch equals single predictions. Agreement with
+scikit-learn is tested in TR-K2, because the library has no scikit-learn.
+
+### TR-K2 SVM trainer
+
+- **Type**: feat
+- **Status**: Not started
+- **Depends on**: TR-K1, TR-A3
+- **Requirements**: R3.1 to R3.7, N1, N2, N5
+- **Design**: SVM 3 to 6, 7.1; TD 6
+
+**Description.** Implement the SVM trainer in `wand-train`: a subclass of
+the trainer base (TR-A3) with family `"svm"`.
+
+**Project rules** that this task must follow:
+
+- Hyperparameter names are snake case in Python (`gamma_scale`) and camel
+  case in definition files and in `classifier.json` (`gammaScale`); the
+  definition loader and the base's `save` convert them.
+- Metric names are snake case, for example `log_loss` and
+  `support_vectors`.
+- The trainer is registered in `wand_train/trainers/builtin.py`, which
+  `main()` in `cli.py` calls at startup, before it handles any command.
+- The library registers its own SVM loader when `wand_core.classifiers` is
+  imported (TR-K1); the trainer registers no loader.
+
+**Hyperparameters** (`SVM` 3), declared with the base's hyperparameter
+declaration. Ranges include their ends.
+
+| Name | Kind | Default | Range or choices |
+|---|---|---|---|
+| `kernel` | choice | `"rbf"` | `"rbf"`, `"linear"` |
+| `c` | float | 1.0 | 0.0001 to 10000 |
+| `gamma_scale` | float | 1.0 | 0.0001 to 1000 |
+| `class_weight` | choice | `"none"` | `"none"`, `"balanced"` |
+| `tolerance` | float | 0.001 | 0.000001 to 0.1 |
+
+Fixed settings, not hyperparameters: 5 probability folds (internal to the
+solver), an iteration cap of 1,000,000 per pairwise classifier (a class
+attribute, so a test can lower it), and a 500 MB kernel cache.
+
+**Fitting** (`SVM` 4, 5), given the training gestures, their labels, the
+validated hyperparameters and the seed:
+
+1. Reject a training set with fewer than two labels with an error that says
+   an SVM needs at least two labels.
+2. Compute the mean and the standard deviation (population, ddof 0) of every
+   feature over the training gestures. A standard deviation of 0 becomes a
+   scale of 1. Standardize the training gestures with them.
+3. Fit scikit-learn's `SVC` to the standardized gestures with `kernel`,
+   `C` = `c`, `gamma` = `gamma_scale` divided by the number of features,
+   `class_weight` None or `"balanced"`, `tol` = `tolerance`,
+   `probability=True`, `max_iter` = the iteration cap, `cache_size` 500 and
+   `random_state` = the seed.
+4. Extract the `SvmModel` of TR-K1: the support vectors, the support counts,
+   the dual coefficients and intercepts in libsvm's signs (see the notes), the
+   pairwise A and B, the mean, the scale, the kernel and gamma. Check that the
+   solver's label order equals the base's label order (sorted label ids).
+5. Build the library's `SvmClassifier` (TR-K1) from the `SvmModel`, with the
+   base's labels and the library's normalization points.
+
+**Prediction.** The trainer's probabilities are the library classifier's
+probabilities. Every metric, prediction and timing that the base computes
+therefore comes from what inference computes. The solver's own `predict`,
+`predict_proba` and `decision_function` are not used for them.
+
+**Metrics** of the family (`SVM` 6), returned beside the standard ones:
+
+- `support_vectors`: the number of support vectors, n;
+- `support_vector_share`: n divided by the number of training gestures;
+- `converged`: 1.0 if every pairwise classifier stopped before the iteration
+  cap, otherwise 0.0.
+
+**Saving** writes `model.json` and `model.npz` into the folder in the form of
+TR-K1, using the file and array names the library exposes; the base writes
+`classifier.json`.
+
+**Registration.** Create `wand_train/trainers/builtin.py` with a function that
+registers the built-in trainers (now the SVM trainer), and call it at the
+start of `main()` in `cli.py`, so that `wand-train explore` and `wand-train
+train` accept the family `svm`.
+
+**Dependency.** Add scikit-learn to `wand-train` only, with
+`uv add --package wand-train "scikit-learn>=1.5"`, and commit `uv.lock`.
+
+**Acceptance criteria.**
+
+- [ ] `validate` fills in the defaults of the table, and rejects an unknown
+      name, a wrong kind (`c` given as a string) and each out-of-range value
+      (`c` 0, `gamma_scale` 2000, `kernel` `"poly"`, `class_weight`
+      `"auto"`, `tolerance` 1), each with an error naming the hyperparameter.
+- [ ] On synthetic gestures of three well separated labels (190 features, at
+      least 20 per label), the trainer reaches an accuracy of at least 0.9 on
+      a separate evaluation set, with each kernel.
+- [ ] For the same fitted model, the library classifier's probabilities equal
+      scikit-learn's `predict_proba` on the standardized gestures within 1e-6,
+      for 2, 3 and 4 labels and both kernels.
+- [ ] The stored mean and scale equal those of the training set; a different
+      evaluation set does not change them; a constant feature gets a scale of
+      1.
+- [ ] The same seed gives the same metrics (apart from the two timings) and
+      identical arrays.
+- [ ] The metrics include the standard ones and `support_vectors`,
+      `support_vector_share` and `converged`. `converged` is 1.0 on the
+      synthetic set and 0.0 when the test lowers the iteration cap to 1.
+- [ ] A saved model loads with the library's `load`, and its probabilities on
+      the evaluation set equal the trainer's.
+- [ ] A training set with one label is rejected with a clear error.
+- [ ] After `main()` has run any command, `trainer_families()` includes
+      `svm`.
+- [ ] scikit-learn is declared in `training/pyproject.toml` and nowhere in
+      `lib`; `uv.lock` is up to date and committed.
+- [ ] The tests use small sets and finish in seconds.
+
+**Implementation notes.** `wand_train/trainers/svm.py` and
+`wand_train/trainers/builtin.py`. The fitted `SVC` has `classes_`,
+`support_vectors_` (grouped by label in `classes_` order), `n_support_`,
+`dual_coef_` (k-1 x n), `intercept_` (p), `probA_`, `probB_` and `n_iter_`
+(p). For two labels scikit-learn negates the public `dual_coef_` and
+`intercept_` relative to libsvm; undo that for k = 2 so that the single rule
+of TR-K1 holds. The `predict_proba` agreement test catches any sign or layout
+mistake. scikit-learn's `predict` votes, and can disagree with the most
+probable label; it is not used. Build synthetic test gestures as Gaussian
+blobs with distinct means in 190 dimensions. The probability calibration
+needs at least 5 gestures of each label.
+
+### TR-K3 SVM experiment definitions
+
+- **Type**: feat
+- **Status**: Not started
+- **Depends on**: TR-K2, TR-V1
+- **Requirements**: R3.7, R4.3, N4, N5
+- **Design**: SVM 8, 9; TD 7
+
+**Description.** Add the two experiment definitions of the SVM family
+(`SVM` 8) in `experiments/svm/`, and a test that runs them.
+
+`svm-coarse.json`:
+
+| Key | Value |
+|---|---|
+| `formatVersion` | 1 |
+| `name` | `"svm-coarse"` |
+| `family` | `"svm"` |
+| `validation` | scheme `"kFold"`, `folds` 3 |
+| `comparator` | `"byMetric"`, metric `"log_loss"`, direction `"min"` |
+| `kernel` | `["rbf"]` |
+| `c` | range, min 0.1, max 100, count 4, type `"log"` |
+| `gammaScale` | range, min 0.1, max 10, count 4, type `"log"` |
+
+`svm-fine.json` is the same apart from:
+
+| Key | Value |
+|---|---|
+| `name` | `"svm-fine"` |
+| `validation` | scheme `"kFold"`, `folds` 5 |
+| `c` | range, min 0.316, max 3.16, count 3, type `"log"` |
+| `gammaScale` | range, min 0.464, max 2.15, count 3, type `"log"` |
+
+The coarse definition has 16 hyperparameter candidates and the fine one 9.
+The comparator's metric is a value, not a key, so it is written in snake case
+(`log_loss`), as the trainer reports it. The fine ranges are centered on the
+defaults; before a real fine run the user moves them to center on the best
+coarse candidate (`SVM` 8), which is part of TR-V2, not of this task.
+
+**The test** (in `training/tests`):
+
+1. Loads every definition file in `experiments/svm/`, including any added
+   later, with the definition loader (TR-A4), and checks that its family is
+   `svm` and that every one of its hyperparameter candidates passes the SVM
+   trainer's `validate`.
+2. Checks the candidate counts, 16 and 9, and that the comparator's metric is
+   one the SVM trainer reports.
+3. For each definition, writes a reduced copy into a temporary experiments
+   folder (same name, family, validation and comparator; `c` and
+   `gammaScale` cut to two values each), builds synthetic training data in a
+   temporary project, and runs `main(["explore", ...])` and then
+   `main(["train", <run id>, ...])` from `cli.py`, with `--training-data`,
+   `--reports` and `--models` pointing into the temporary project.
+4. Checks that the exploration run folder, the training report folder and the
+   model folder exist, that the best candidate of the stored run has the
+   lowest mean `log_loss`, and that the saved model loads with the library's
+   `load` and has family `svm`.
+
+**Acceptance criteria.**
+
+- [ ] `experiments/svm/svm-coarse.json` and `experiments/svm/svm-fine.json`
+      exist with the content above, and the definition loader accepts both.
+- [ ] The test loads every definition in `experiments/svm/` and checks every
+      candidate against the trainer's validation.
+- [ ] The reduced runs go through `explore` and `train` on synthetic data and
+      leave a run folder, a training report and a model that loads in the
+      library.
+- [ ] The ranking of a stored run puts the lowest mean `log_loss` first.
+- [ ] The test uses no real data, needs no camera and finishes in seconds.
+
+**Implementation notes.** Build the synthetic data with
+`write_synthetic_dataset` (TR-A1) and `training-data build`, as TR-V1 does,
+with about 10 samples per shape so every label has enough gestures for the
+probability calibration in every fold. Patch the clocks of run ids and model
+ids as TR-V1 does if two runs could start in the same second. Find the run
+id from the exploration folder that `explore` creates.
+
+## 10. Verification tasks
 
 ### TR-V1 End-to-end test
 
@@ -976,14 +1354,39 @@ the synthetic dataset helper of TR-A1.
 
 - **Type**: test
 - **Status**: Not started
-- **Depends on**: TR-V1, DC-F3, and the tasks of at least one real family
-- **Requirements**: N4
-- **Design**: TD 5.2, 8, 9
+- **Depends on**: TR-V1, DC-F3, TR-K3 (and the tasks of any other family to
+  be run)
+- **Requirements**: N2, N4, N6
+- **Design**: TD 5.2, 8, 9; SVM 8, 9
 
 **Description.** Run the tool by hand on the real datasets in `data/` with each
 family that has been implemented, and check the results. This task can start
-only when the families are designed and implemented (section 1). Record what
-was found in `docs/notes.md` or in the task.
+only when at least one family is designed and implemented (section 1).
+Record what was found in `docs/notes.md` or in the task.
+
+For the SVM family (`SVM` 8, 9):
+
+1. Build and check the training data: `uv run wand-train training-data
+   build`, then `uv run wand-train training-data check`.
+2. Run `uv run wand-train explore experiments/svm/svm-coarse.json` and note
+   its time.
+3. Read the best coarse candidate with `uv run wand-train show <run id>`.
+   Move the `c` and `gammaScale` ranges of `experiments/svm/svm-fine.json` to
+   center on it (best / 3.16 to best x 3.16 for `c`, best / 2.15 to
+   best x 2.15 for `gammaScale`), commit the change, and run `uv run
+   wand-train explore experiments/svm/svm-fine.json`; note its time.
+4. Run `uv run wand-train train <fine run id>`.
+5. Record the exploration times, the chosen hyperparameters, the test
+   results (accuracy, macro F1, log loss, rejection AUC and the threshold
+   information), the number of support vectors and the model's size.
+6. Check that the saved model loads and predicts with the library alone, in
+   an environment without scikit-learn, for example with `uv run --isolated
+   --no-project --with ./lib python -c "..."`, which loads
+   `models/svm/<model id>` and predicts one gesture; check that importing
+   `sklearn` fails in that environment.
+
+No decision uses the test set: the fine ranges and the chosen candidate come
+from the explorations only.
 
 **Acceptance criteria.**
 
@@ -997,3 +1400,8 @@ was found in `docs/notes.md` or in the task.
       confirms they are understandable.
 - [ ] The committed `training-data/` matches the committed datasets (`check`
       passes) before a pull request merges.
+- [ ] SVM: the coarse and the fine explorations and the training run
+      complete; their times, the chosen hyperparameters and the test results
+      are recorded.
+- [ ] SVM: the saved model loads and predicts with only `wand-core`
+      installed, and scikit-learn cannot be imported there.
