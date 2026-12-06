@@ -1199,7 +1199,11 @@ start of `main()` in `cli.py`, so that `wand-train explore` and `wand-train
 train` accept the family `svm`.
 
 **Dependency.** Add scikit-learn to `wand-train` only, with
-`uv add --package wand-train "scikit-learn>=1.5"`, and commit `uv.lock`.
+`uv add --package wand-train "scikit-learn>=1.5,<1.11"`, and commit
+`uv.lock`. scikit-learn 1.9 deprecated `probability=True` and 1.11 removes
+it; the trainer silences that deprecation warning where it fits the solver.
+Moving past 1.10 needs the trainer to fit the pairwise sigmoids itself,
+which is a design change.
 
 **Acceptance criteria.**
 
