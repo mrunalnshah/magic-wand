@@ -30,7 +30,8 @@ The support vector machine is designed in `training/docs/family-svm.md` and
 tasked in section 9 (group `K`, TR-K1 to TR-K3). Other families, such as
 Naive Bayes, a random forest or an MLP, get their design and tasks when they
 are brought in. At least one family is needed before exploration and training
-can be run on real data (TR-V2).
+can be run on real data (TR-V2). TR-V3 then tests the chosen SVM on a
+person it has not seen.
 
 ## 2. How to use this document
 
@@ -147,6 +148,7 @@ fields are snake case; in JSON and YAML they are camel case
 | TR-K3 | SVM experiment definitions | Completed |
 | TR-V1 | End-to-end test | Completed |
 | TR-V2 | Real datasets | Completed |
+| TR-V3 | Unseen author | Completed |
 
 Dependencies, in the order work can start:
 
@@ -161,7 +163,7 @@ Dependencies, in the order work can start:
                                               v               v
                                           TR-A8 <-------------+
                                               v
-                                          TR-A9 --> TR-V1 --> TR-V2
+                                          TR-A9 --> TR-V1 --> TR-V2 --> TR-V3
 ```
 
 The SVM family (section 9) joins the framework at three points, and TR-V2
@@ -187,11 +189,11 @@ to at least one task.
 | 4 System flow | TR-A6, TR-A8, TR-V1 |
 | 5.1 Normalization | TR-L1 |
 | 5.2 Format | TR-A1 |
-| 5.3 Access and splitting | TR-A2 |
+| 5.3 Access and splitting | TR-A2, TR-V3 |
 | 6 Trainers | TR-A3, TR-K2 |
 | 7 Experiment definitions | TR-A4, TR-K3 |
 | 8 Explorer | TR-A5, TR-A6 |
-| 9 Final training and evaluation | TR-A7, TR-A8 |
+| 9 Final training and evaluation | TR-A7, TR-A8, TR-V3 |
 | 10 Reports and models | TR-A8, TR-A9 |
 | 11 Commands | TR-A1, TR-A6, TR-A8, TR-A9 |
 | 12 Testing | each task, TR-V1 |
@@ -1424,7 +1426,8 @@ from the explorations only.
   14 minutes each): a fit costs 0.2 to 3 s, not 5 to 18 s.
 - **Caveat**: the split is random over all samples, so samples of one
   session are on both sides of it (`Arch` 2.3). The scores are likely
-  higher than for a person the classifier has not seen.
+  higher than for a person the classifier has not seen; TR-V3 measures
+  that case.
 
 **Acceptance criteria.**
 
@@ -1443,3 +1446,119 @@ from the explorations only.
       are recorded.
 - [x] SVM: the saved model loads and predicts with only `wand-core`
       installed, and scikit-learn cannot be imported there.
+
+### TR-V3 Unseen author
+
+- **Type**: test
+- **Status**: Completed
+- **Depends on**: TR-V2
+- **Requirements**: N1, N2
+- **Design**: TD 5.3, 9.2, 9.3; `Arch` 2.3
+
+**Description.** Measure how the SVM chosen in TR-V2 does on a person it has
+not seen. The random split of TR-V2 puts samples of one session on both
+sides, which rates a classifier more favorably than a new person would
+(`TD` 5.3, `Arch` 2.3). Here each author is held out in turn: train on the
+gestures of every other author and evaluate on all the gestures of the
+held-out one.
+
+1. Load the committed `training-data/` and check that its fingerprint is the
+   one of the TR-V2 model (`classifier.json` of `models/svm/<model id>`).
+2. For each author in the training data, build the training set with the
+   gesture set's `select(author=<the other authors>)` and the evaluation set
+   with `select(author=<the author>)` (`TD` 5.3).
+3. Train the SVM trainer (TR-K2) on the training set with the hyperparameters
+   chosen in TR-V2 and seed 42. Tune nothing: no hyperparameter and no
+   threshold is chosen from a held-out author.
+4. Evaluate the trained model on the held-out author with the evaluator
+   (TR-A7, `TD` 9.2): every spell and every spell drawn backward.
+5. Record, for each author and as the mean over the authors: accuracy,
+   macro F1, log loss and rejection AUC; the per-label recall and the most
+   frequent confusions; and the rates at the threshold reported for the
+   TR-V2 model (`TD` 9.3). Compare them with the TR-V2 test results.
+
+`wand-train train` trains on the whole training data and cannot select by
+author, so a short script calls the trainer and the evaluator directly. The
+task changes neither the training tool nor the library, and it saves no
+model.
+
+**Results, SVM, 2026-12-05** (macOS laptop, seed 42, model
+`svm-20261205-214608`, training data `6bfd0c2d772c`, the same as TR-V2).
+
+- **Hyperparameters**, from TR-V2: `kernel` `rbf`, `c` 99.93, `gammaScale`
+  0.4637, `classWeight` `none`, `tolerance` 0.001. Each training set holds
+  all 7 labels; each fit took a few seconds.
+- **Scores on the held-out author**, spell cases (rejection AUC: spell
+  against backward cases):
+
+  | Held out | Gestures | Accuracy | Macro F1 | Log loss | Rejection AUC |
+  |---|---|---|---|---|---|
+  | Mrunal | 1,792 | 0.9805 | 0.9806 | 0.0989 | 0.9927 |
+  | Yuqi Yan | 1,750 | 0.8754 | 0.8517 | 0.5124 | 0.9825 |
+  | vamship | 1,809 | 1.0000 | 1.0000 | 0.0086 | 1.0000 |
+  | wen | 1,750 | 0.9943 | 0.9943 | 0.0704 | 0.9897 |
+  | Mean | | 0.9625 | 0.9567 | 0.1726 | 0.9912 |
+  | TR-V2 | 1,421 | 0.9986 | 0.9986 | 0.0125 | 0.9986 |
+
+  The standard deviation over the authors is 0.051 for accuracy, 0.061 for
+  macro F1, 0.199 for log loss and 0.006 for rejection AUC. The mean label
+  AUC is 0.9972 (0.9892 to 1.0).
+- **At threshold 0.81**, the one reported for the TR-V2 model (backward
+  false triggers at or below 0.05 on its test set):
+
+  | Held out | Recognized | Misrecognized | Missed | Backward triggers |
+  |---|---|---|---|---|
+  | Mrunal | 86.8% | 0.1% | 13.1% | 0.4% |
+  | Yuqi Yan | 80.1% | 2.1% | 17.9% | 0.1% |
+  | vamship | 99.4% | 0.0% | 0.6% | 0.0% |
+  | wen | 91.9% | 0.1% | 7.9% | 2.9% |
+
+  Backward spells stay rejected, but a new person's spells are missed more
+  often than in TR-V2, where 0.3% were missed at 0.8.
+- **Errors**: Yuqi Yan's reparo is recalled at 0.268: 183 of 250 are
+  wrong, 99 taken for expelliarmus, 28 for aparecum, 19 for alohomora and
+  16 for silencio. Every other label of that author is at 0.928 or above.
+  Mrunal's errors are mostly reparo taken for aparecum (20) and silencio
+  for alohomora (9). wen has 10 errors and vamship none.
+- **Against TR-V2**: on the TR-V2 test set the model is right on every
+  sample of three authors and on 99.4% of Yuqi Yan's, so the random split
+  hides the gap. Hyperparameters chosen on a random split score 0.96 on
+  average on a new person, and one author's drawing of one spell is not
+  learned from the others.
+
+**Acceptance criteria.**
+
+- [x] For each author, a model trained on the other authors with the TR-V2
+      hyperparameters is evaluated on all the held-out author's gestures,
+      spells and backward.
+- [x] No hyperparameter or threshold is chosen from a held-out author.
+- [x] Each author's accuracy, macro F1, log loss and rejection AUC, and
+      their mean, are recorded in this task next to the TR-V2 results.
+- [x] The rates at the TR-V2 threshold, the per-label recall and the main
+      confusions are recorded.
+- [x] The training tool, the library and `models/` are unchanged.
+
+**Implementation notes.** Run the script with `uv run python`. A sketch,
+with `hyperparameters` the snake case values of the TR-V2 model:
+
+```python
+from wand_train import evaluate
+from wand_train.data import gestureset
+from wand_train.trainers.svm import SvmTrainer
+
+full = gestureset.load("training-data")
+authors = sorted(set(full.column("author")))
+for held_out in authors:
+    others = [author for author in authors if author != held_out]
+    training_set = full.select(author=others)
+    test_set = full.select(author=held_out)
+    trainer = SvmTrainer()
+    trainer.train(training_set, test_set, hyperparameters, 42)
+    result = evaluate.evaluate(
+        trainer.predict_probabilities, trainer.labels, test_set
+    )
+    # result.measures, result.per_label, result.confusion, result.curve
+```
+
+Check that every label is in each training set; a label missing there
+would leave the held-out author's spells of it no class to be predicted as.
