@@ -1482,6 +1482,50 @@ author, so a short script calls the trainer and the evaluator directly. The
 task changes neither the training tool nor the library, and it saves no
 model.
 
+**Results, SVM, 2026-12-05** (macOS laptop, seed 42, model
+`svm-20261205-214608`, training data `6bfd0c2d772c`, the same as TR-V2).
+
+- **Hyperparameters**, from TR-V2: `kernel` `rbf`, `c` 99.93, `gammaScale`
+  0.4637, `classWeight` `none`, `tolerance` 0.001. Each training set holds
+  all 7 labels; each fit took a few seconds.
+- **Scores on the held-out author**, spell cases (rejection AUC: spell
+  against backward cases):
+
+  | Held out | Gestures | Accuracy | Macro F1 | Log loss | Rejection AUC |
+  |---|---|---|---|---|---|
+  | Mrunal | 1,792 | 0.9805 | 0.9806 | 0.0989 | 0.9927 |
+  | Yuqi Yan | 1,750 | 0.8754 | 0.8517 | 0.5124 | 0.9825 |
+  | vamship | 1,809 | 1.0000 | 1.0000 | 0.0086 | 1.0000 |
+  | wen | 1,750 | 0.9943 | 0.9943 | 0.0704 | 0.9897 |
+  | Mean | | 0.9625 | 0.9567 | 0.1726 | 0.9912 |
+  | TR-V2 | 1,421 | 0.9986 | 0.9986 | 0.0125 | 0.9986 |
+
+  The standard deviation over the authors is 0.051 for accuracy, 0.061 for
+  macro F1, 0.199 for log loss and 0.006 for rejection AUC. The mean label
+  AUC is 0.9972 (0.9892 to 1.0).
+- **At threshold 0.81**, the one reported for the TR-V2 model (backward
+  false triggers at or below 0.05 on its test set):
+
+  | Held out | Recognized | Misrecognized | Missed | Backward triggers |
+  |---|---|---|---|---|
+  | Mrunal | 86.8% | 0.1% | 13.1% | 0.4% |
+  | Yuqi Yan | 80.1% | 2.1% | 17.9% | 0.1% |
+  | vamship | 99.4% | 0.0% | 0.6% | 0.0% |
+  | wen | 91.9% | 0.1% | 7.9% | 2.9% |
+
+  Backward spells stay rejected, but a new person's spells are missed more
+  often than in TR-V2, where 0.3% were missed at 0.8.
+- **Errors**: Yuqi Yan's reparo is recalled at 0.268: 183 of 250 are
+  wrong, 99 taken for expelliarmus, 28 for aparecum, 19 for alohomora and
+  16 for silencio. Every other label of that author is at 0.928 or above.
+  Mrunal's errors are mostly reparo taken for aparecum (20) and silencio
+  for alohomora (9). wen has 10 errors and vamship none.
+- **Against TR-V2**: on the TR-V2 test set the model is right on every
+  sample of three authors and on 99.4% of Yuqi Yan's, so the random split
+  hides the gap. Hyperparameters chosen on a random split score 0.96 on
+  average on a new person, and one author's drawing of one spell is not
+  learned from the others.
+
 **Acceptance criteria.**
 
 - [ ] For each author, a model trained on the other authors with the TR-V2
