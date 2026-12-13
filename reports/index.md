@@ -23,4 +23,6 @@ None.
 
 ### Models
 
-None.
+| Model | Date | Accuracy | Rejection AUC |
+|---|---|---|---|
+| [svm-20261212-195143](svm/training/svm-20261212-195143/report.md) | 2026-12-12 19:51 | 0.9979 | 0.7046 |
