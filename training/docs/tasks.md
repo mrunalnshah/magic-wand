@@ -161,7 +161,7 @@ fields are snake case; in JSON and YAML they are camel case
 | TR-G3 | Logistic regression experiment definitions | Completed |
 | TR-R1 | Random forest classifier | Completed |
 | TR-R2 | Random forest trainer | Completed |
-| TR-R3 | Random forest experiment definitions | Not started |
+| TR-R3 | Random forest experiment definitions | In progress |
 | TR-V2 | Real datasets | In progress |
 
 Dependencies, in the order work can start:
@@ -2050,7 +2050,7 @@ already a dependency of the training tool.
 ### TR-R3 Random forest experiment definitions
 
 - **Type**: feat
-- **Status**: Not started
+- **Status**: In progress
 - **Depends on**: TR-R2, TR-A5, TR-A6
 - **Requirements**: R4, N4
 - **Design**: Rf 6; TD 7
