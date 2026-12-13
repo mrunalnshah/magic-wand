@@ -148,7 +148,7 @@ fields are snake case; in JSON and YAML they are camel case
 | TR-M2 | MLP trainer | Completed |
 | TR-M3 | MLP experiment definitions | Completed |
 | TR-K1 | SVM classifier | Completed |
-| TR-K2 | SVM trainer | Not started |
+| TR-K2 | SVM trainer | In progress |
 | TR-K3 | SVM experiment definitions | Not started |
 | TR-V2 | Real datasets | In progress |
 
@@ -1427,7 +1427,7 @@ checking that their shape is `()`.
 ### TR-K2 SVM trainer
 
 - **Type**: feat
-- **Status**: Not started
+- **Status**: In progress
 - **Depends on**: TR-A3, TR-K1
 - **Requirements**: R3.1, R3.2, R3.4, R3.6, R3.7, N1, N2, N3, N5
 - **Design**: Svm 3, 4, 7; TD 6
