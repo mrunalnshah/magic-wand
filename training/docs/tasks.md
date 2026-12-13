@@ -149,7 +149,7 @@ fields are snake case; in JSON and YAML they are camel case
 | TR-M3 | MLP experiment definitions | Completed |
 | TR-K1 | SVM classifier | Completed |
 | TR-K2 | SVM trainer | Completed |
-| TR-K3 | SVM experiment definitions | Not started |
+| TR-K3 | SVM experiment definitions | In progress |
 | TR-V2 | Real datasets | In progress |
 
 Dependencies, in the order work can start:
@@ -1564,7 +1564,7 @@ problems, as in `test_mlp_trainer.py`.
 ### TR-K3 SVM experiment definitions
 
 - **Type**: feat
-- **Status**: Not started
+- **Status**: In progress
 - **Depends on**: TR-K2, TR-A5, TR-A6
 - **Requirements**: R4, N4
 - **Design**: Svm 6; TD 7
