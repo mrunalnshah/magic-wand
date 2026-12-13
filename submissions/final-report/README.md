@@ -1,6 +1,6 @@
 # Final Report
 
-> **Version** 2 | **Updated** 2026-12-12 | **Draft**
+> **Version** 3 | **Updated** 2026-12-12 | **Draft**
 
 ## Overview
 
@@ -21,7 +21,7 @@ the diagrams and compile the report. Placeholders in the report are marked
 ## Steps
 
 1. Data figures, from the repository root. They read `training-data/` and
-   the stored SVM run in `reports/svm/`:
+   the stored training run of each model in `reports/<family>/training/`:
 
    ```text
    uv run python submissions/final-report/make_figures.py

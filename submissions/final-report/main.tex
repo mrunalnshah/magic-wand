@@ -27,13 +27,8 @@
 \graphicspath{{figures/}{diagrams/}}
 
 % ---------- Placeholders: search for "TODO" before submitting ----------
-% \ph wraps across lines; \tph is a short table cell.
+% \ph wraps across lines.
 \DeclareRobustCommand{\ph}[1]{{\color{red!75!black}\textbf{[TODO: #1]}}}
-\DeclareRobustCommand{\tph}{{\color{red!75!black}\textbf{TODO}}}
-\newcommand{\figph}[3]{%
-  \fcolorbox{orange!70!black}{yellow!12}{%
-    \parbox[c][#2][c]{\dimexpr#3-2\fboxsep-2\fboxrule}{\centering\small
-      \textbf{TODO (figure):}\\ #1}}}
 
 \pagestyle{empty}             % no page numbers
 
@@ -154,70 +149,115 @@ the same way with scikit-learn~\cite{sklearn} and PyTorch~\cite{pytorch}:
 % ---------- 6 ----------
 \section*{6. Results}
 Table~\ref{tab:results} compares the four models on the same 1,421 test
-gestures, and Figure~\ref{fig:confusion} shows their mistakes.
+gestures; Table~\ref{tab:settings} gives the setting each search chose and
+what it cost. Figure~\ref{fig:confusion} shows their few mistakes.
 
 \begin{table}[!ht]
   \centering\small
-  \setlength{\tabcolsep}{4pt}
-  \begin{tabular}{@{}llccccc@{}}
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabular}{@{}lccccccc@{}}
     \toprule
-    Model & Chosen setting & Accuracy & Macro P & Macro R & Macro F1
-      & \begin{tabular}[b]{@{}c@{}}Backward\\accepted\end{tabular} \\
+    Model & Accuracy & Macro P & Macro R & Macro F1 & Log loss
+      & \begin{tabular}[b]{@{}c@{}}Rejection\\AUC\end{tabular}
+      & \begin{tabular}[b]{@{}c@{}}ms per\\gesture\end{tabular} \\
     \midrule
-    MLP & \tph & \tph & \tph & \tph & \tph & \tph \\
-    SVM & poly, degree 3, $C{=}10$
-      & 0.998 & 0.998 & 0.998 & 0.998 & 75\% \\
-    Logistic regression & \tph & \tph & \tph & \tph & \tph & \tph \\
-    Random forest~\cite{breiman} & \tph & \tph & \tph & \tph & \tph
-      & \tph \\
+    MLP & \textbf{0.9979} & \textbf{0.9979} & \textbf{0.9979}
+      & \textbf{0.9979} & 0.0129 & 0.968 & 0.010 \\
+    SVM~\cite{libsvm} & \textbf{0.9979} & \textbf{0.9979} & \textbf{0.9979}
+      & \textbf{0.9979} & \textbf{0.0090} & 0.705 & 0.054 \\
+    Logistic regression & 0.9972 & 0.9972 & 0.9972 & 0.9972 & 0.0182
+      & 0.758 & \textbf{0.005} \\
+    Random forest~\cite{breiman} & \textbf{0.9979} & \textbf{0.9979}
+      & \textbf{0.9979} & \textbf{0.9979} & 0.0401 & \textbf{0.995}
+      & 0.145 \\
     \bottomrule
   \end{tabular}
-  \caption{Test results (P = precision, R = recall). Backward accepted:
-    share of backward spells that still trigger an effect at a confidence
-    threshold of 0.95 (lower is better).}
+  \caption{Test results (P = precision, R = recall; best in bold). Log loss
+    scores the confidence on real spells (lower is better). Rejection AUC:
+    how well the confidence separates real spells from backward ones
+    (1 = perfectly, 0.5 = not at all).}
   \label{tab:results}
+\end{table}
+
+\begin{table}[!ht]
+  \centering\small
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabular}{@{}llrr@{}}
+    \toprule
+    Model & Chosen setting & Search & Model size \\
+    \midrule
+    MLP & 2 layers of 128 units, dropout 0.1 & 4\,min 21\,s & 0.34\,MB \\
+    SVM & polynomial kernel, degree 3, $C = 10$ & 4\,min 34\,s
+      & 0.96\,MB \\
+    Logistic regression & $C = 0.65$ & 6\,s & 0.02\,MB \\
+    Random forest & 1,000 trees, 28 inputs per split & 9\,min 35\,s
+      & 12.2\,MB \\
+    \bottomrule
+  \end{tabular}
+  \caption{The setting chosen by cross-validation, the time of the coarse
+    and fine searches on a laptop, and the size of the saved model.}
+  \label{tab:settings}
 \end{table}
 
 \begin{figure}[!ht]
   \centering
-  \figph{MLP confusion matrix}{0.40\linewidth}%
-    {0.44\linewidth}\hfill
-  \includegraphics[width=0.44\linewidth]{svm-confusion.pdf}\\[0.6em]
-  \figph{Logistic regression confusion matrix}{0.40\linewidth}%
-    {0.44\linewidth}\hfill
-  \figph{Random forest confusion matrix}{0.40\linewidth}{0.44\linewidth}
-  \caption{Confusion matrices on the test spells (rows: true spell).}
+  \includegraphics[width=\linewidth]{confusion-models.pdf}
+  \caption{Confusion matrices on the test spells. All four models make
+    3 or 4 mistakes in 1,421 gestures.}
   \label{fig:confusion}
 \end{figure}
 
-\ph{1--2 sentences comparing the four models.}
+\textbf{Naming spells: a tie.} All four models name over 99.7\% of test
+spells correctly, and all four call the same silencio gesture revelio. Even
+the linear model is only one gesture behind, so normalized motion makes the
+spells easy to tell apart.
 
-\textbf{Backward spells.} The SVM is just as confident on a backward spell
-as on a real one: even at a threshold of 0.99, 61\% still trigger. Some
-spells look like others drawn in reverse (Figure~\ref{fig:backward}):
-152 of 202 backward revelios were called silencio, and 173 of 203 backward
-silencios were called revelio. \ph{same for the other models?}
+\textbf{Rejecting backward spells: the real difference.} A backward spell
+should get a low confidence, so that no effect plays
+(Figure~\ref{fig:rejection}). The SVM and logistic regression are almost as
+sure of a backward spell as of a real one; the MLP is less sure, but at a
+threshold of 0.99 still lets 18\% through. Only the random forest separates
+them: from a threshold of 0.60 at most 5\% of backward spells trigger an
+effect, while 98\% of real spells are still recognized.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=\linewidth]{rejection-curves.pdf}
+  \caption{What each confidence threshold lets through, on the test set.
+    Left: real spells recognized. Right: backward spells that would still
+    trigger an effect.}
+  \label{fig:rejection}
+\end{figure}
+
+\textbf{Why backward spells fool the models.} Some spells look like others
+drawn in reverse (Figure~\ref{fig:backward}). Of 203 backward silencios,
+the SVM called 173 revelio, logistic regression 199 and the MLP 202. The
+forest calls most of them revelio too, but with a low confidence.
 
 \begin{figure}[!ht]
   \centering
   \includegraphics[width=\linewidth]{backward-spells.pdf}
   \caption{Revelio and silencio drawn forward and backward (red), next to
-    the spell the SVM confused each with.}
+    the spell they are mistaken for.}
   \label{fig:backward}
 \end{figure}
 
 % ---------- 7 ----------
 \section*{7. Conclusion}
 \begin{itemize}
-  \item Naming spells is easy: with normalized motion the SVM is above
-        99.7\% on held-out gestures.
-  \item Rejecting non-spells is hard: models trained only on spells are
-        confident on backward spells too.
-  \item The test set has the same four people as the training set, so a
-        new person will likely see lower accuracy.
-  \item \ph{which model we choose for the live app, and why.}
-  \item Next: add backward spells or other non-spell motions as their own
-        ``not a spell'' class.
+  \item \textbf{Naming spells is easy.} With normalized motion, every model
+        is above 99.7\% on held-out gestures.
+  \item \textbf{Rejecting non-spells is hard.} Models trained only on
+        spells can be very confident on motions that are not spells.
+  \item \textbf{Our choice: the random forest.} It names spells as well as
+        the others and is the only one whose confidence rejects backward
+        spells. It is the largest and slowest model (12\,MB,
+        0.15\,ms per gesture), which is still far below one camera frame.
+        Its threshold should be set on new recordings, not on the test set.
+  \item \textbf{Limits.} The test set has the same four people as the
+        training set, so a new person will likely see lower accuracy.
+  \item \textbf{Next.} Record motions that are not spells, and test on a
+        person the models have not seen.
 \end{itemize}
 
 % ---------- Team ----------
@@ -252,6 +292,10 @@ silencios were called revelio. \ph{same for the other models?}
 
 \bibitem{sklearn} F.~Pedregosa et~al. Scikit-learn: Machine learning in
   Python. \emph{Journal of Machine Learning Research}, 12:2825--2830, 2011.
+
+\bibitem{libsvm} C.-C. Chang and C.-J. Lin. LIBSVM: A library for support
+  vector machines. \emph{ACM Transactions on Intelligent Systems and
+  Technology}, 2(3):27, 2011.
 
 \bibitem{pytorch} A.~Paszke et~al. PyTorch: An imperative style,
   high-performance deep learning library. In \emph{NeurIPS}, 2019.

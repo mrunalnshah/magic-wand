@@ -4,11 +4,12 @@ Run from the repository root:
 
     uv run python submissions/final-report/make_figures.py
 
-Reads the training data (``training-data/``), the stored SVM runs
-(``reports/svm/``) and nothing else, and writes PDF figures (and PNG copies
-for a quick look) into ``submissions/final-report/figures/``. Paths are drawn
-as the caster sees them, mirrored like the app's live view; every number is
-computed from the stored, unmirrored positions by the shared library.
+Reads the training data (``training-data/``), the stored training runs of
+the four models (``reports/<family>/training/``) and nothing else, and
+writes PDF figures (and PNG copies for a quick look) into
+``submissions/final-report/figures/``. Paths are drawn as the caster sees
+them, mirrored like the app's live view; every number is computed from the
+stored, unmirrored positions by the shared library.
 """
 
 from __future__ import annotations
@@ -30,7 +31,15 @@ from wand_core import normalize  # noqa: E402
 ROOT = Path(__file__).resolve().parents[2]
 OUT = Path(__file__).resolve().parent / "figures"
 TRAINING_DATA = ROOT / "training-data" / "gestures.parquet"
-SVM_MODEL = ROOT / "reports/svm/training/svm-20261212-195143"
+# The final model of each family, in the order of the report's table.
+MODELS = {
+    "MLP": ROOT / "reports/mlp/training/mlp-20261212-204456",
+    "SVM": ROOT / "reports/svm/training/svm-20261212-195143",
+    "Logistic regression": ROOT
+    / "reports/logreg/training/logreg-20261212-204944",
+    "Random forest": ROOT / "reports/forest/training/forest-20261212-205957",
+}
+MODEL_COLORS = ["#4C72B0", "#DD8452", "#8172B3", "#55A868"]
 
 SPELLS = [
     "alohomora",
@@ -48,6 +57,7 @@ AUTHORS = {
     "vamship": "Vamshi",
     "wen": "Xiaowen",
 }
+SHORT = {spell: spell[:4] for spell in SPELLS}
 TEXT_WIDTH = 6.5  # inches, the report's text width
 SEED = 7
 
@@ -358,7 +368,7 @@ def backward(table: pd.DataFrame) -> None:
     save(figure, "backward-spells")
 
 
-def confusion_axes(axis, matrix, labels, title, cmap) -> None:
+def confusion_axes(axis, matrix, labels, title, cmap, fontsize=6.5) -> None:
     shown = np.where(matrix > 0, matrix, np.nan)
     axis.imshow(shown, cmap=cmap, vmin=0, vmax=matrix.max())
     for (row, column), value in np.ndenumerate(matrix):
@@ -370,7 +380,7 @@ def confusion_axes(axis, matrix, labels, title, cmap) -> None:
                 str(value),
                 ha="center",
                 va="center",
-                fontsize=6.5,
+                fontsize=fontsize,
                 color="white" if dark else "black",
             )
     axis.set_xticks(range(len(labels)), labels, rotation=45, ha="right")
@@ -384,26 +394,70 @@ def confusion_axes(axis, matrix, labels, title, cmap) -> None:
     axis.set_xlabel("predicted spell")
 
 
-def svm_confusion() -> None:
-    """Confusion matrix of the SVM on the test spells."""
-    table = pd.read_parquet(SVM_MODEL / "predictions.parquet")
-    spells = table[table.kind == "spell"]
-    matrix = (
-        pd.crosstab(spells.correctLabel, spells.predictedLabel)
-        .reindex(index=SPELLS, columns=SPELLS, fill_value=0)
-        .to_numpy()
+def predictions(name: str) -> pd.DataFrame:
+    return pd.read_parquet(MODELS[name] / "predictions.parquet")
+
+
+def model_confusions() -> None:
+    """Confusion matrices of the four models on the test spells, in a row."""
+    figure, axes = plt.subplots(
+        1, len(MODELS), figsize=(TEXT_WIDTH, 2.05), sharey=True
     )
-    figure, axis = plt.subplots(figsize=(TEXT_WIDTH * 0.46, 2.75))
-    right = int(np.trace(matrix))
-    confusion_axes(
-        axis,
-        matrix,
-        SPELLS,
-        f"SVM: {right:,} of {matrix.sum():,} right",
-        "Blues",
+    for axis, name in zip(axes, MODELS, strict=True):
+        table = predictions(name)
+        spells = table[table.kind == "spell"]
+        matrix = (
+            pd.crosstab(spells.correctLabel, spells.predictedLabel)
+            .reindex(index=SPELLS, columns=SPELLS, fill_value=0)
+            .to_numpy()
+        )
+        right = int(np.trace(matrix))
+        confusion_axes(
+            axis,
+            matrix,
+            [SHORT[spell] for spell in SPELLS],
+            f"{name}\n{matrix.sum() - right} of {matrix.sum():,} wrong",
+            "Blues",
+            fontsize=4.6,
+        )
+        axis.tick_params(labelsize=6)
+        axis.title.set_fontsize(7.5)
+        axis.set_xlabel("")
+    axes[0].set_ylabel("true spell")
+    figure.supxlabel("predicted spell", fontsize=8, y=-0.02)
+    figure.subplots_adjust(wspace=0.08)
+    save(figure, "confusion-models")
+
+
+def rejection_curves() -> None:
+    """Backward spells accepted, and real spells recognized, by threshold."""
+    thresholds = np.linspace(0.5, 0.999, 300)
+    figure, (left, right) = plt.subplots(
+        1, 2, figsize=(TEXT_WIDTH, 1.9), sharex=True
     )
-    axis.set_ylabel("true spell")
-    save(figure, "svm-confusion")
+    for name, color in zip(MODELS, MODEL_COLORS, strict=True):
+        table = predictions(name)
+        spells = table[table.kind == "spell"]
+        backward = table[table.kind == "backward"]
+        right_spell = spells.correctLabel == spells.predictedLabel
+        recognized = [
+            float(((spells.confidence >= t) & right_spell).mean())
+            for t in thresholds
+        ]
+        accepted = [
+            float((backward.confidence >= t).mean()) for t in thresholds
+        ]
+        left.plot(thresholds, recognized, color=color, lw=1.4, label=name)
+        right.plot(thresholds, accepted, color=color, lw=1.4, label=name)
+    left.set_title("Real spells recognized (higher is better)")
+    right.set_title("Backward spells accepted (lower is better)")
+    left.set_ylim(0.9, 1.002)
+    right.set_ylim(0, 1.02)
+    for axis in (left, right):
+        axis.set_xlabel("confidence threshold")
+        axis.grid(color="#eeeeee", lw=0.6)
+    left.legend(loc="lower left", frameon=False)
+    save(figure, "rejection-curves")
 
 
 def main() -> None:
@@ -411,7 +465,8 @@ def main() -> None:
     spell_gallery(table)
     normalization(table)
     backward(table)
-    svm_confusion()
+    model_confusions()
+    rejection_curves()
 
 
 if __name__ == "__main__":
