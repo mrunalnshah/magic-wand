@@ -1,6 +1,6 @@
 # Final Report
 
-> **Version** 1 | **Updated** 2026-12-12 | **Draft**
+> **Version** 2 | **Updated** 2026-12-12 | **Draft**
 
 ## Overview
 
@@ -15,7 +15,7 @@ the diagrams and compile the report. Placeholders in the report are marked
 |---|---|
 | `main.tex` | The report |
 | `figures/` | Data figures, PDF (and PNG copies for a quick look) |
-| `diagrams/` | Mermaid sources of the four diagrams |
+| `diagrams/` | Mermaid sources of the two diagrams |
 | `make_figures.py` | Makes every file in `figures/` from the repository |
 
 ## Steps

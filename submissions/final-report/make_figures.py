@@ -23,14 +23,13 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 from matplotlib.collections import LineCollection  # noqa: E402
-from matplotlib.colors import LinearSegmentedColormap, LogNorm  # noqa: E402
+from matplotlib.colors import LinearSegmentedColormap  # noqa: E402
 
 from wand_core import normalize  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = Path(__file__).resolve().parent / "figures"
 TRAINING_DATA = ROOT / "training-data" / "gestures.parquet"
-SVM_COARSE = ROOT / "reports/svm/exploration/20261212-194628-svm-coarse"
 SVM_MODEL = ROOT / "reports/svm/training/svm-20261212-195143"
 
 SPELLS = [
@@ -57,13 +56,6 @@ PATH_MAP = LinearSegmentedColormap.from_list(
     "path", ["#28a050", "#e0b020", "#e03030"]
 )
 AUTHOR_COLORS = ["#4C72B0", "#DD8452", "#55A868", "#8172B3"]
-CURVE_COLORS = {
-    "recognition_rate": "#2a9d4b",
-    "missed_rate": "#4C72B0",
-    "misrecognition_rate": "#8172B3",
-    "backward_false_trigger_rate": "#d62728",
-}
-
 plt.rcParams.update(
     {
         "font.size": 8,
@@ -191,40 +183,6 @@ def spell_gallery(table: pd.DataFrame) -> None:
         if row_number == 0:
             overlay.set_title("60 overlaid", fontsize=7, color="#555")
     save(figure, "spell-gallery")
-
-
-def dataset_counts(table: pd.DataFrame) -> None:
-    """Accepted gestures per spell, stacked by person."""
-    counts = table.groupby(["label", "author"]).size().unstack().loc[SPELLS]
-    figure, axis = plt.subplots(figsize=(TEXT_WIDTH * 0.48, 2.0))
-    bottom = np.zeros(len(SPELLS))
-    for color, author in zip(AUTHOR_COLORS, AUTHORS, strict=True):
-        values = counts[author].to_numpy()
-        axis.barh(
-            SPELLS,
-            values,
-            left=bottom,
-            color=color,
-            label=AUTHORS[author],
-            height=0.7,
-        )
-        bottom += values
-    for position, total in enumerate(bottom):
-        axis.text(
-            total + 15, position, f"{int(total):,}", va="center", fontsize=7
-        )
-    axis.invert_yaxis()
-    axis.set_xlim(0, 1200)
-    axis.set_xlabel("Accepted gestures")
-    axis.legend(
-        ncol=4,
-        loc="lower center",
-        bbox_to_anchor=(0.45, 1.0),
-        frameon=False,
-        handlelength=1,
-        columnspacing=0.8,
-    )
-    save(figure, "dataset-counts")
 
 
 def pick_normalization_sample(table: pd.DataFrame):
@@ -400,42 +358,6 @@ def backward(table: pd.DataFrame) -> None:
     save(figure, "backward-spells")
 
 
-def svm_search() -> None:
-    """Cross-validated log loss of the coarse SVM search."""
-    results = pd.read_csv(SVM_COARSE / "results.csv")
-    means = results.groupby(["kernel", "c", "gamma"]).log_loss.mean()
-    figure, axes = plt.subplots(1, 2, figsize=(TEXT_WIDTH * 0.72, 2.0))
-    norm = LogNorm(vmin=means.min(), vmax=means.max())
-    for axis, kernel in zip(axes, ["rbf", "poly"], strict=True):
-        grid = means[kernel].unstack()
-        image = axis.imshow(grid.to_numpy(), cmap="viridis_r", norm=norm)
-        best = np.unravel_index(np.argmin(grid.to_numpy()), grid.shape)
-        for (row, column), value in np.ndenumerate(grid.to_numpy()):
-            axis.text(
-                column,
-                row,
-                f"{value:.3f}",
-                ha="center",
-                va="center",
-                fontsize=6.5,
-                color="white" if value > 0.05 else "black",
-                fontweight="bold" if (row, column) == best else "normal",
-            )
-        axis.set_xticks(range(grid.shape[1]), [f"{g:g}" for g in grid.columns])
-        axis.set_yticks(range(grid.shape[0]), [f"{c:g}" for c in grid.index])
-        axis.set_xlabel("gamma")
-        axis.set_title(f"kernel = {kernel}")
-        axis.spines[:].set_visible(False)
-    axes[0].set_ylabel("C (margin penalty)")
-    colorbar = figure.colorbar(image, ax=axes, fraction=0.03, pad=0.02)
-    colorbar.set_label("log loss (lower is better)", fontsize=7)
-    ticks = [0.01, 0.03, 0.1, 0.3]
-    colorbar.set_ticks(ticks, labels=[f"{tick:g}" for tick in ticks])
-    colorbar.minorticks_off()
-    colorbar.ax.tick_params(labelsize=6)
-    save(figure, "svm-search")
-
-
 def confusion_axes(axis, matrix, labels, title, cmap) -> None:
     shown = np.where(matrix > 0, matrix, np.nan)
     axis.imshow(shown, cmap=cmap, vmin=0, vmax=matrix.max())
@@ -463,82 +385,33 @@ def confusion_axes(axis, matrix, labels, title, cmap) -> None:
 
 
 def svm_confusion() -> None:
-    """Confusion matrices of the SVM on spells and on backward spells."""
+    """Confusion matrix of the SVM on the test spells."""
     table = pd.read_parquet(SVM_MODEL / "predictions.parquet")
     spells = table[table.kind == "spell"]
-    source = spells.set_index("sampleId").correctLabel
-    backward_cases = table[table.kind == "backward"].copy()
-    backward_cases["source"] = backward_cases.sampleId.map(source)
-
-    def matrix(true, predicted):
-        frame = pd.crosstab(true, predicted).reindex(
-            index=SPELLS, columns=SPELLS, fill_value=0
-        )
-        return frame.to_numpy()
-
-    figure, axes = plt.subplots(1, 2, figsize=(TEXT_WIDTH, 3.0))
+    matrix = (
+        pd.crosstab(spells.correctLabel, spells.predictedLabel)
+        .reindex(index=SPELLS, columns=SPELLS, fill_value=0)
+        .to_numpy()
+    )
+    figure, axis = plt.subplots(figsize=(TEXT_WIDTH * 0.46, 2.75))
+    right = int(np.trace(matrix))
     confusion_axes(
-        axes[0],
-        matrix(spells.correctLabel, spells.predictedLabel),
+        axis,
+        matrix,
         SPELLS,
-        "(a) Test spells: 1,418 of 1,421 right",
+        f"SVM: {right:,} of {matrix.sum():,} right",
         "Blues",
     )
-    axes[0].set_ylabel("true spell")
-    confusion_axes(
-        axes[1],
-        matrix(backward_cases.source, backward_cases.predictedLabel),
-        SPELLS,
-        "(b) Backward spells: what they were called",
-        "Reds",
-    )
-    axes[1].set_ylabel("spell drawn backward")
-    figure.subplots_adjust(wspace=0.55)
+    axis.set_ylabel("true spell")
     save(figure, "svm-confusion")
-
-
-def svm_threshold() -> None:
-    """How the rates change with the confidence threshold."""
-    metrics = pd.read_csv(SVM_MODEL / "metrics.csv")
-    curve = metrics[metrics.section == "curve"].pivot(
-        index="threshold", columns="name", values="value"
-    )
-    names = {
-        "recognition_rate": "spell recognized (right)",
-        "missed_rate": "spell missed",
-        "misrecognition_rate": "spell named wrong",
-        "backward_false_trigger_rate": "backward spell triggers",
-    }
-    figure, axis = plt.subplots(figsize=(TEXT_WIDTH * 0.48, 2.0))
-    for name, label in names.items():
-        axis.plot(
-            curve.index,
-            curve[name],
-            label=label,
-            color=CURVE_COLORS[name],
-            lw=1.6
-            if name in ("recognition_rate", "backward_false_trigger_rate")
-            else 1.0,
-        )
-    axis.axhline(0.05, color="#999", lw=0.6, ls="--")
-    axis.text(0.01, 0.07, "5% limit", fontsize=6.5, color="#777")
-    axis.set_xlim(0, 1)
-    axis.set_ylim(0, 1.02)
-    axis.set_xlabel("confidence threshold")
-    axis.set_ylabel("share of test cases")
-    axis.legend(loc="center left", frameon=False, bbox_to_anchor=(0, 0.45))
-    save(figure, "svm-threshold")
 
 
 def main() -> None:
     table = load()
     spell_gallery(table)
-    dataset_counts(table)
     normalization(table)
     backward(table)
-    svm_search()
     svm_confusion()
-    svm_threshold()
 
 
 if __name__ == "__main__":

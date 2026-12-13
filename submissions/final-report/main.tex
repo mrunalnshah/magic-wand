@@ -30,10 +30,10 @@
 % \ph wraps across lines; \tph is a short table cell.
 \DeclareRobustCommand{\ph}[1]{{\color{red!75!black}\textbf{[TODO: #1]}}}
 \DeclareRobustCommand{\tph}{{\color{red!75!black}\textbf{TODO}}}
-\newcommand{\figph}[2]{%
+\newcommand{\figph}[3]{%
   \fcolorbox{orange!70!black}{yellow!12}{%
-    \parbox[c][#2][c]{0.94\linewidth}{\centering\small
-      \textbf{TODO (figure):} #1}}}
+    \parbox[c][#2][c]{\dimexpr#3-2\fboxsep-2\fboxrule}{\centering\small
+      \textbf{TODO (figure):}\\ #1}}}
 
 \pagestyle{empty}             % no page numbers
 
@@ -57,113 +57,53 @@
 \hrule
 \vspace{0.6em}
 
-% ---------- At a glance ----------
-\noindent\fcolorbox{gray!60}{gray!6}{%
-\begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule}
-\textbf{At a glance}
-\begin{itemize}
-  \item \textbf{Task:} name the spell drawn with a wand (a colored ball on a
-        stick) in front of a laptop camera, and reject motions that are not
-        spells.
-  \item \textbf{Data:} 7,101 labeled gestures of 7 spells, recorded by
-        4 people with our own app.
-  \item \textbf{Models:} neural network (MLP), support vector machine (SVM),
-        logistic regression and random forest, all on the same data.
-  \item \textbf{Best so far:} the SVM names 99.79\% of test spells
-        correctly. \ph{update when all four models are done}
-  \item \textbf{Main finding:} high accuracy is not enough. The SVM is also
-        confident on spells drawn \emph{backward}, so a confidence
-        threshold alone cannot reject them.
-\end{itemize}
-\end{minipage}}
-
 % ---------- 1 ----------
 \section*{1. Problem}
-We recognize spells cast with a wand, like the Harry Potter wands at
-Universal Studios, using only a laptop camera and a brightly colored ping
-pong ball on a stick. For each motion the system must answer three
-questions: \emph{is it a spell, which one, and was it drawn in the right
-direction?} The final shape is not enough: the order of the motion matters
-too.
+We recognize Harry Potter spells drawn with a wand (a colored ping pong
+ball on a stick) in front of a laptop camera. For each motion the system
+decides \emph{which spell it is}, or that it is \emph{not a spell}. Park
+wands track the tip with infrared light~\cite{kawash}, and a hobby version
+classifies a picture of the finished path~\cite{singh}. We use a plain
+webcam and classify the \emph{motion}, so the order and direction of the
+stroke are kept.
 
 % ---------- 2 ----------
-\section*{2. Related Work}
-Universal's park wands track the tip with infrared light and match its path
-to stored spells~\cite{kawash}. A home-built Raspberry Pi version classifies
-a picture of the finished path with an SVM~\cite{singh}. We use a plain
-webcam and classify the \emph{motion}, not a picture, so the order and
-direction of the stroke are kept.
-
-% ---------- 3 ----------
-\section*{3. System Architecture}
-The project has three parts (Figure~\ref{fig:system}). They share one
-library, so a gesture seen live is processed by exactly the same code as the
-gestures the models were trained on.
+\section*{2. System Architecture}
+Three parts share one library (Figure~\ref{fig:system}), so live gestures
+go through exactly the same code as the training data. Live use runs five
+stages on every camera frame (Figure~\ref{fig:inference}).
 
 \begin{figure}[!ht]
   \centering
-  \includegraphics[width=\linewidth]{diagram-system.pdf}
-  \caption{The three parts of the system. The shared library holds
-    vision, motion detection, normalization and the classifiers.}
+  \includegraphics[width=\linewidth,height=5cm,keepaspectratio]%
+    {diagram-system.pdf}
+  \caption{The three parts of the system and the shared library.}
   \label{fig:system}
 \end{figure}
 
-Live use runs five stages on every camera frame
-(Figure~\ref{fig:inference}):
-
-\begin{enumerate}
-  \item \textbf{Vision} finds the ball (the \emph{tip}) by its color with
-        OpenCV~\cite{opencv}.
-  \item \textbf{Motion detection} starts a gesture when the tip speeds up
-        and ends it when it slows down.
-  \item \textbf{Normalization} turns the gesture into 190 numbers
-        (Section~5).
-  \item \textbf{The classifier} gives a spell and a confidence.
-  \item \textbf{The action trigger} plays the spell's effect only if the
-        confidence is above a threshold.
-\end{enumerate}
-
 \begin{figure}[!ht]
   \centering
-  \includegraphics[width=\linewidth]{diagram-inference.pdf}
-  \caption{Live use (inference): five stages, run in real time.
-    \ph{status of the live app and its effects}}
+  \includegraphics[width=\linewidth,height=4cm,keepaspectratio]%
+    {diagram-inference.pdf}
+  \caption{Live use: the ball is found by color with
+    OpenCV~\cite{opencv}, a gesture starts and ends with the tip's speed,
+    and the effect plays only above a confidence threshold.}
   \label{fig:inference}
 \end{figure}
 
-% ---------- 4 ----------
-\section*{4. Data}
-Each of us calibrated our data collection app (click the ball to set its
-color, then tune the motion thresholds) and recorded gestures. For every
-gesture the app stores the tip's \emph{positions with timestamps}, the spell,
-and whether it was accepted or rejected. Positions are fractions of the
-frame, so different cameras stay comparable. Table~\ref{tab:data} and
-Figure~\ref{fig:counts} summarize the data; Figure~\ref{fig:gallery} shows
-real examples.
-
-\begin{figure}[!ht]
-  \centering
-  \begin{minipage}[c]{0.48\linewidth}
-    \centering
-    \figph{Screenshot of the data collection app while recording
-      (live view with the tracked tip and the captured path).}{4.2cm}
-  \end{minipage}\hfill
-  \begin{minipage}[c]{0.50\linewidth}
-    \centering
-    \includegraphics[width=\linewidth]{dataset-counts.pdf}
-  \end{minipage}
-  \caption{Left: the data collection app. Right: accepted gestures per
-    spell; every person recorded about 250 of each.}
-  \label{fig:counts}
-\end{figure}
+% ---------- 3 ----------
+\section*{3. Data}
+Each of us recorded gestures with our own data collection app, which stores
+the tip's positions with timestamps and the spell (Table~\ref{tab:data},
+Figure~\ref{fig:gallery}).
 
 \begin{table}[!ht]
   \centering\small
   \begin{tabular}{@{}ll@{}}
     \toprule
-    Recorded gestures & 7,631 (7,101 accepted, 530 rejected) \\
-    Spells & 7, with 1,009 to 1,020 accepted each \\
-    People and sessions & 4 people, 41 recording sessions \\
+    Gestures & 7,101 accepted (530 more rejected) \\
+    Spells & 7, with 1,009 to 1,020 each \\
+    People & 4, about 250 gestures of each spell per person \\
     Camera & 640 $\times$ 480, 16 to 32 frames per second \\
     One gesture & 1.5\,s and 44 positions (median) \\
     \bottomrule
@@ -175,298 +115,109 @@ real examples.
 \begin{figure}[!ht]
   \centering
   \includegraphics[width=0.86\linewidth]{spell-gallery.pdf}
-  \caption{Real training gestures. Each row is one spell; the paths run from
-    the green circle to the red square. The last column overlays 60 gestures
-    moved to a common start: each spell has its own shape, and people draw
-    it with small differences. Paths are shown as the caster sees them
-    (mirrored).}
+  \caption{Real training gestures, from the green circle to the red square.
+    The last column overlays 60 gestures of each spell.}
   \label{fig:gallery}
 \end{figure}
 
-% ---------- 5 ----------
-\section*{5. Normalization: From a Path to 190 Numbers}
-Gestures differ in length (a quick flick or a slow loop) and cameras drop
-frames, but most models need one fixed-size input. Normalization makes every
-gesture the same form in four steps (Figure~\ref{fig:norm}):
-
-\begin{enumerate}
-  \item \textbf{Resample} the path at 64 points equally spaced in time.
-        A gesture with fewer frames, or a dropped frame, still gives
-        64 points.
-  \item \textbf{Shift} the path so it starts at $(0,0)$: where in the frame
-        it was drawn does not matter.
-  \item \textbf{Steps:} each move from one point to the next becomes three
-        numbers, $dx$, $dy$ and its length. 63 steps give 189 numbers.
-  \item \textbf{Duration:} add how long the gesture took, giving
-        \textbf{190 numbers}.
-\end{enumerate}
-
-The steps keep the \emph{order and direction} of the motion: a loop drawn
-clockwise and one drawn counterclockwise give opposite $dx$ and $dy$.
+% ---------- 4 ----------
+\section*{4. Normalization}
+Every gesture becomes the same \textbf{190 numbers}
+(Figure~\ref{fig:norm}): resample to 64 points evenly in time, shift the
+start to $(0,0)$, turn each of the 63 steps into $dx$, $dy$ and its
+length, and add the duration. The steps keep the direction of the motion.
 
 \begin{figure}[!ht]
   \centering
   \includegraphics[width=\linewidth]{normalization.pdf}
-  \caption{Normalization of one real \emph{alohomora} gesture. The tip was
-    not seen for 219\,ms (red), yet the resampled path still has 64 evenly
-    timed points. Row 5 is what every model reads: blue is
-    negative, red is positive.}
+  \caption{Normalization of one real \emph{alohomora}. The tip was lost for
+    219\,ms (red), yet the path still gets 64 evenly timed points. Row 5 is
+    what every model reads.}
   \label{fig:norm}
 \end{figure}
 
+% ---------- 5 ----------
+\section*{5. Training and Evaluation}
+All four models (MLP, SVM, logistic regression, random forest) are trained
+the same way with scikit-learn~\cite{sklearn} and PyTorch~\cite{pytorch}:
+\begin{itemize}
+  \item \textbf{Split:} 80\% train, 20\% test, by spell. The test set is
+        used once, at the end.
+  \item \textbf{Tune:} 5-fold cross-validation on the training set, ranked
+        by log loss.
+  \item \textbf{Test:} accuracy, macro precision, recall and F1 (the mean
+        over the 7 spells), and the confusion matrix.
+  \item \textbf{Backward spells:} every test gesture is also played in
+        reverse. It is not a spell, so it should get a low confidence.
+\end{itemize}
+
 % ---------- 6 ----------
-\section*{6. Training and Evaluation}
-All four models go through the same steps (Figure~\ref{fig:training}):
-
-\begin{enumerate}
-  \item \textbf{Split} the 7,101 gestures at random, by spell: 80\% to train,
-        20\% to test. The test set stays locked until the very end.
-  \item \textbf{Explore:} try many hyperparameter settings, each scored by
-        5-fold cross-validation on the training set only. We rank them by
-        \emph{log loss}, which rewards confident right answers and punishes
-        confident wrong ones.
-  \item \textbf{Train and test:} train the best setting on the whole
-        training set, then test it \emph{once}.
-\end{enumerate}
-
-\begin{figure}[!ht]
-  \centering
-  \includegraphics[width=\linewidth]{diagram-training.pdf}
-  \caption{Training: the test set is used once, at the end.}
-  \label{fig:training}
-\end{figure}
-
-\textbf{Backward spells.} Every test gesture is also played in reverse.
-A backward spell counts as \emph{not a spell}, so a good model should give it
-a low confidence. It has the same speed and duration as the real spell, so
-only the direction can tell them apart.
-
-\textbf{Metrics.} For each spell $k$, with true positives $TP_k$, false
-positives $FP_k$ and false negatives $FN_k$:
-\[
-  P_k = \frac{TP_k}{TP_k+FP_k}, \qquad
-  R_k = \frac{TP_k}{TP_k+FN_k}, \qquad
-  F1_k = \frac{2\,P_k R_k}{P_k+R_k}.
-\]
-\emph{Macro} values are the mean over the 7 spells, so every spell counts
-the same. Table~\ref{tab:metrics} lists every measure we report.
-
-\begin{table}[!ht]
-  \centering\small
-  \begin{tabularx}{\linewidth}{@{}lX@{}}
-    \toprule
-    Metric & What it tells us \\
-    \midrule
-    Accuracy & Share of test spells named correctly. \\
-    Macro precision & When the model names a spell, how often it is right. \\
-    Macro recall & How many gestures of each spell the model finds. \\
-    Macro F1-score & Balance of precision and recall, all spells equal. \\
-    Confusion matrix & Which spells are mistaken for which. \\
-    Backward triggers & Share of backward spells accepted as a spell at a
-      given threshold (lower is better). \\
-    Rejection AUC & How well the confidence separates real spells from
-      backward ones (1 = perfect, 0.5 = chance). \\
-    \bottomrule
-  \end{tabularx}
-  \caption{How we measure the models.}
-  \label{tab:metrics}
-\end{table}
-
-% ---------- 7 ----------
-\section*{7. The Four Models}
-Every model reads the same 190 numbers and outputs a probability for each of
-the 7 spells. We train them with scikit-learn~\cite{sklearn} and
-PyTorch~\cite{pytorch}. The highest probability is the answer, and its
-value is the confidence (Figure~\ref{fig:models}). The trained MLP and SVM
-are saved as plain arrays, so the live app needs no machine learning library
-to run them. Table~\ref{tab:models} gives the idea of each model and what we
-tuned.
-
-\begin{figure}[!ht]
-  \centering
-  \includegraphics[width=\linewidth]{diagram-models.pdf}
-  \caption{How each model turns 190 numbers into 7 probabilities.
-    \ph{check the logistic regression and random forest diagrams once they
-    are built}}
-  \label{fig:models}
-\end{figure}
-
-\begin{table}[!ht]
-  \centering\small
-  \begin{tabularx}{\linewidth}{@{}lXX@{}}
-    \toprule
-    Model & Idea & Hyperparameters explored \\
-    \midrule
-    Neural network (MLP) & Layers of weighted sums and ReLU; trained with
-      Adam, stops when a held-out 10\% stops improving. &
-      Layers (1--3), units (64--256), learning rate, dropout, weight
-      decay. \\
-    SVM~\cite{libsvm} & Widest-margin boundary for every pair of spells
-      (21 pairs); a
-      calibration layer turns the 21 scores into probabilities. &
-      Kernel (RBF, polynomial), $C$, $\gamma$, degree, calibration
-      strength. \\
-    Logistic regression & \ph{one line} & \ph{list} \\
-    Random forest~\cite{breiman} & \ph{one line} & \ph{list} \\
-    \bottomrule
-  \end{tabularx}
-  \caption{The four model families.}
-  \label{tab:models}
-\end{table}
-
-% ---------- 8 ----------
-\section*{8. Results}
-
-\subsection*{8.1 Comparison}
-Table~\ref{tab:results} compares the four models on the same test set.
+\section*{6. Results}
+Table~\ref{tab:results} compares the four models on the same 1,421 test
+gestures, and Figure~\ref{fig:confusion} shows their mistakes.
 
 \begin{table}[!ht]
   \centering\small
   \setlength{\tabcolsep}{4pt}
-  \begin{tabular}{@{}lcccccc@{}}
+  \begin{tabular}{@{}llccccc@{}}
     \toprule
-    Model & Accuracy & Macro P & Macro R & Macro F1
-      & \begin{tabular}[b]{@{}c@{}}Rejection\\AUC\end{tabular}
-      & \begin{tabular}[b]{@{}c@{}}ms per\\gesture\end{tabular} \\
+    Model & Chosen setting & Accuracy & Macro P & Macro R & Macro F1
+      & \begin{tabular}[b]{@{}c@{}}Backward\\accepted\end{tabular} \\
     \midrule
-    Neural network (MLP) & \tph & \tph & \tph & \tph & \tph & \tph \\
-    SVM & \textbf{0.9979} & 0.9979 & 0.9979 & 0.9979 & 0.705 & 0.054 \\
+    MLP & \tph & \tph & \tph & \tph & \tph & \tph \\
+    SVM & poly, degree 3, $C{=}10$
+      & 0.998 & 0.998 & 0.998 & 0.998 & 75\% \\
     Logistic regression & \tph & \tph & \tph & \tph & \tph & \tph \\
-    Random forest & \tph & \tph & \tph & \tph & \tph & \tph \\
+    Random forest~\cite{breiman} & \tph & \tph & \tph & \tph & \tph
+      & \tph \\
     \bottomrule
   \end{tabular}
-  \caption{Test results on 1,421 held-out gestures (P = precision,
-    R = recall). Higher is better, except time.}
+  \caption{Test results (P = precision, R = recall). Backward accepted:
+    share of backward spells that still trigger an effect at a confidence
+    threshold of 0.95 (lower is better).}
   \label{tab:results}
 \end{table}
 
-\ph{2--3 sentences comparing the four models once all results are in.}
-
-\subsection*{8.2 SVM in detail}
-\textbf{Choosing the settings.} A coarse search (32 settings, 3\,min 50\,s)
-found the polynomial kernel best (Figure~\ref{fig:svmsearch}); a fine search
-around it (27 settings, 44\,s) chose a polynomial kernel of degree 3 with
-$C = 10$ and $\gamma = 0.03$. Training the final model took 3.3\,s.
-
 \begin{figure}[!ht]
   \centering
-  \includegraphics[width=0.78\linewidth]{svm-search.pdf}
-  \caption{Coarse SVM search: cross-validated log loss for each setting
-    (bold = best of each kernel). A larger $\gamma$ makes the kernel
-    narrower; the narrowest RBF kernel ($\gamma = 0.1$) does worst, and most
-    other settings are close.}
-  \label{fig:svmsearch}
+  \figph{MLP confusion matrix}{0.40\linewidth}%
+    {0.44\linewidth}\hfill
+  \includegraphics[width=0.44\linewidth]{svm-confusion.pdf}\\[0.6em]
+  \figph{Logistic regression confusion matrix}{0.40\linewidth}%
+    {0.44\linewidth}\hfill
+  \figph{Random forest confusion matrix}{0.40\linewidth}{0.44\linewidth}
+  \caption{Confusion matrices on the test spells (rows: true spell).}
+  \label{fig:confusion}
 \end{figure}
 
-\textbf{Naming spells.} The SVM names 1,418 of 1,421 test spells correctly
-(Figure~\ref{fig:svmconf}a). Its three mistakes are spread over three
-different pairs of spells.
+\ph{1--2 sentences comparing the four models.}
 
-\begin{figure}[!ht]
-  \centering
-  \includegraphics[width=\linewidth]{svm-confusion.pdf}
-  \caption{SVM on the test set. (a) Real spells: almost every gesture is on
-    the diagonal. (b) The same gestures drawn backward: each is still called
-    a spell, often one particular spell.}
-  \label{fig:svmconf}
-\end{figure}
-
-\textbf{Rejecting backward spells.} Here the SVM fails. A backward spell
-gets almost the same confidence as a real one (median 0.998 against 1.000).
-Even at a threshold of 0.99, 61\% of backward spells still trigger an effect
-(Figure~\ref{fig:threshold}). Only a threshold of 1.00 stops them, and it
-also rejects 98\% of real spells.
-
-\begin{figure}[!ht]
-  \centering
-  \begin{minipage}[c]{0.47\linewidth}
-    \centering
-    \includegraphics[width=\linewidth]{svm-threshold.pdf}
-  \end{minipage}\hfill
-  \begin{minipage}[c]{0.50\linewidth}
-    \small
-    Backward triggers (red) fall only slowly as the threshold rises. They
-    drop at 1.00, where real spells are missed too.\\[0.5em]
-    \begin{tabular}{@{}cccc@{}}
-      \toprule
-      Threshold & Recognized & Missed & Backward \\
-      \midrule
-      0.50 & 0.998 & 0.000 & 0.993 \\
-      0.95 & 0.992 & 0.007 & 0.751 \\
-      0.99 & 0.985 & 0.015 & 0.613 \\
-      1.00 & 0.018 & 0.982 & 0.060 \\
-      \bottomrule
-    \end{tabular}
-  \end{minipage}
-  \caption{SVM: what each confidence threshold lets through.}
-  \label{fig:threshold}
-\end{figure}
-
-\textbf{Why.} Some spells resemble other spells played in reverse
-(Figure~\ref{fig:backward}). Revelio drawn backward ends like silencio, and
-silencio drawn backward begins like revelio. Of the backward revelios,
-152 of 202 were called silencio; of the backward silencios, 173 of 203 were
-called revelio.
+\textbf{Backward spells.} The SVM is just as confident on a backward spell
+as on a real one: even at a threshold of 0.99, 61\% still trigger. Some
+spells look like others drawn in reverse (Figure~\ref{fig:backward}):
+152 of 202 backward revelios were called silencio, and 173 of 203 backward
+silencios were called revelio. \ph{same for the other models?}
 
 \begin{figure}[!ht]
   \centering
   \includegraphics[width=\linewidth]{backward-spells.pdf}
-  \caption{Typical revelio and silencio gestures, each drawn forward and
-    backward (red background), next to the spell the SVM confused it with.
-    Both share a long vertical stroke and a hook.}
+  \caption{Revelio and silencio drawn forward and backward (red), next to
+    the spell the SVM confused each with.}
   \label{fig:backward}
 \end{figure}
 
-\subsection*{8.3 The other models}
-
-\begin{figure}[!ht]
-  \centering
-  \begin{minipage}{0.32\linewidth}\centering
-    \figph{MLP: confusion matrix (spells) and backward triggers}{3.2cm}
-  \end{minipage}\hfill
-  \begin{minipage}{0.32\linewidth}\centering
-    \figph{Logistic regression: confusion matrix and backward
-      triggers}{3.2cm}
-  \end{minipage}\hfill
-  \begin{minipage}{0.32\linewidth}\centering
-    \figph{Random forest: confusion matrix and backward triggers}{3.2cm}
-  \end{minipage}
-  \caption{\ph{results of the other three models, in the same form as
-    Figures~\ref{fig:svmconf} and~\ref{fig:threshold}.}}
-  \label{fig:others}
-\end{figure}
-
-\ph{For each model (Figure~\ref{fig:others}): chosen settings, search
-time, accuracy, and how well it rejects backward spells.}
-
-% ---------- 9 ----------
-\section*{9. Discussion}
+% ---------- 7 ----------
+\section*{7. Conclusion}
 \begin{itemize}
-  \item \textbf{Telling spells apart is easy.} With normalized motion, even
-        a classical model (SVM) is above 99.7\% on held-out gestures.
-  \item \textbf{Rejecting non-spells is hard.} A model trained only on real
-        spells has no idea what a non-spell looks like, so it can still be
-        very confident on one. Confidence alone did not reject backward
-        spells for the SVM. \ph{true for the other models too?}
-  \item \textbf{The spell set matters.} When one spell looks like another
-        played backward, a backward gesture is not a clean ``non-spell''
-        test.
-  \item \textbf{Limits.} The split is random, so the test set has the same
-        four people as the training set. Accuracy for a new person is
-        likely lower; testing on one held-out person would measure it.
-        \ph{held-out person results, if run}
-\end{itemize}
-
-% ---------- 10 ----------
-\section*{10. Conclusion and Next Steps}
-\ph{one paragraph: which model we choose for the live app and why.}
-
-Next steps:
-\begin{itemize}
-  \item Teach the models what a non-spell is, for example by recording
-        non-spell motions or by adding backward spells as their own
+  \item Naming spells is easy: with normalized motion the SVM is above
+        99.7\% on held-out gestures.
+  \item Rejecting non-spells is hard: models trained only on spells are
+        confident on backward spells too.
+  \item The test set has the same four people as the training set, so a
+        new person will likely see lower accuracy.
+  \item \ph{which model we choose for the live app, and why.}
+  \item Next: add backward spells or other non-spell motions as their own
         ``not a spell'' class.
-  \item \ph{further next steps}
 \end{itemize}
 
 % ---------- Team ----------
@@ -501,10 +252,6 @@ Next steps:
 
 \bibitem{sklearn} F.~Pedregosa et~al. Scikit-learn: Machine learning in
   Python. \emph{Journal of Machine Learning Research}, 12:2825--2830, 2011.
-
-\bibitem{libsvm} C.-C. Chang and C.-J. Lin. LIBSVM: A library for support
-  vector machines. \emph{ACM Transactions on Intelligent Systems and
-  Technology}, 2(3):27, 2011.
 
 \bibitem{pytorch} A.~Paszke et~al. PyTorch: An imperative style,
   high-performance deep learning library. In \emph{NeurIPS}, 2019.
