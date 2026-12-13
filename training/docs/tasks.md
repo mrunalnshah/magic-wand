@@ -156,7 +156,7 @@ fields are snake case; in JSON and YAML they are camel case
 | TR-K1 | SVM classifier | Completed |
 | TR-K2 | SVM trainer | Completed |
 | TR-K3 | SVM experiment definitions | Completed |
-| TR-G1 | Logistic regression classifier | Not started |
+| TR-G1 | Logistic regression classifier | Completed |
 | TR-G2 | Logistic regression trainer | Not started |
 | TR-G3 | Logistic regression experiment definitions | Not started |
 | TR-R1 | Random forest classifier | Not started |
@@ -1704,7 +1704,7 @@ because the trainer saves what it loads and predicts with it. Array names in
 ### TR-G1 Logistic regression classifier
 
 - **Type**: feat
-- **Status**: Not started
+- **Status**: Completed
 - **Depends on**: TR-L2
 - **Requirements**: R3.5, N6
 - **Design**: Lr 3.2, 7; Lib 13
@@ -1741,21 +1741,21 @@ probabilities as `Classifier.predict_probabilities` requires (`TR-L2`).
 
 **Acceptance criteria.**
 
-- [ ] For a small model whose values are set by hand (three labels, a small
+- [x] For a small model whose values are set by hand (three labels, a small
       number of points), the probabilities equal values computed by hand in
       the test; also for two labels.
-- [ ] The probabilities sum to 1 (to 1e-6), also for inputs that make the
+- [x] The probabilities sum to 1 (to 1e-6), also for inputs that make the
       scores very large (no overflow), and the label and confidence follow
       `TR-L2`.
-- [ ] Batch and single predictions agree.
-- [ ] `load` of a saved folder finds the family with no explicit
+- [x] Batch and single predictions agree.
+- [x] `load` of a saved folder finds the family with no explicit
       registration.
-- [ ] Each invalid `model.npz` in the list above is rejected with a message
+- [x] Each invalid `model.npz` in the list above is rejected with a message
       that names the problem (one test each), and a pickled object array is
       rejected.
-- [ ] With `sklearn` made unimportable in the test, a model loads and
+- [x] With `sklearn` made unimportable in the test, a model loads and
       predicts.
-- [ ] A classifier built from arrays in memory predicts the same as one
+- [x] A classifier built from arrays in memory predicts the same as one
       loaded from a folder holding the same arrays.
 
 **Implementation notes.** `wand_core/classifiers/logreg.py`, modelled on
