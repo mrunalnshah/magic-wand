@@ -179,7 +179,7 @@ of zero, which gives the same probabilities.
 multiplies by the weights, adds the biases and applies a softmax that
 subtracts the largest score first. It needs numpy only, and batch and single
 predictions agree. The trainer predicts with this same classifier, built from
-its arrays in memory. The model is about 12 KB.
+its arrays in memory. The model is about 15 KB.
 
 ## 8. Decisions
 

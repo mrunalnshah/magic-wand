@@ -1093,9 +1093,9 @@ what was found in `docs/notes.md` or in the task.
 
 - [x] `training-data build` on the real datasets takes seconds and its
       `check` passes; the counts in `summary` match the datasets.
-- [ ] An exploration and a training run complete for each implemented family;
+- [x] An exploration and a training run complete for each implemented family;
       reports and models are in `reports/` and `models/`.
-- [ ] The exploration times are reasonable on a laptop (N4); slow ones are
+- [x] The exploration times are reasonable on a laptop (N4); slow ones are
       noted. For the MLP, `mlp-coarse` is run on the real training data, then
       `mlp-fine` around its best candidate, and the best candidate of the
       fine run is trained; the times and the chosen hyperparameters are
@@ -1104,16 +1104,16 @@ what was found in `docs/notes.md` or in the task.
       `svm-fine` edited around its best candidate, and the best candidate of
       the fine run is trained; the times, the chosen hyperparameters and the
       test results are recorded.
-- [ ] A saved MLP loads and predicts in an environment where PyTorch is not
+- [x] A saved MLP loads and predicts in an environment where PyTorch is not
       installed (N6).
 - [x] A saved SVM loads and predicts in an environment where scikit-learn is
       not installed (N6).
-- [ ] For logistic regression, `logreg-coarse` is run on the real training
+- [x] For logistic regression, `logreg-coarse` is run on the real training
       data, then `logreg-fine` around its best candidate, and the best
       candidate of the fine run is trained; the times, the chosen
       hyperparameters and the test results are recorded, and the saved model
       loads where scikit-learn is not installed (N6).
-- [ ] The same for the random forest, with `forest-coarse` and
+- [x] The same for the random forest, with `forest-coarse` and
       `forest-fine`.
 - [ ] A person reads one exploration report and one training report and
       confirms they are understandable.
@@ -1172,6 +1172,43 @@ it. Done for the SVM:
   with only `wand-core` installed: no scikit-learn, PyTorch or `wand-train`.
 
 Still to do for the SVM: a person's reading of its reports.
+
+**Progress (2026-12-12), MLP, logistic regression and random forest.** All
+runs use the training data of fingerprint `6bfd0c2d772c` and seed 42. The
+results files `results/mlp.md`, `results/logreg.md` and `results/forest.md`
+give the full test results; in short:
+
+- MLP: `mlp-coarse` was repeated on the current data (run
+  `20261212-203939-mlp-coarse`, 27 candidates by 5 folds, 2 min 52 s; one fit
+  reached the 200-epoch limit). Best: 2 layers of 128 units, learning rate
+  0.0001, 0.0135 +/- 0.0050. `mlp-fine` was centred on it, with `maxEpochs`
+  raised to 400 (run `20261212-204256-mlp-fine`, 12 candidates, 1 min 29 s,
+  no capped fit). Best: dropout 0.1, weight decay 0.001 (the top of its
+  range), 0.0130 +/- 0.0044. Model `mlp-20261212-204456`, 6.5 s: accuracy
+  0.9979, macro F1 0.9979, rejection AUC 0.9680; at a threshold of 0.99 the
+  backward false trigger rate is still 0.18.
+- Logistic regression: `logreg-coarse` (run
+  `20261212-204926-logreg-coarse`, 8 candidates, 3 s) chose `c` 1;
+  `logreg-fine` was narrowed to `c` 0.3 to 3 (run
+  `20261212-204937-logreg-fine`, 7 candidates, 3 s) and chose `c` 0.646,
+  0.0188 +/- 0.0067, with every candidate within one standard deviation. No
+  fit reached the iteration limit. Model `logreg-20261212-204944`, 2.6 s:
+  accuracy 0.9972, rejection AUC 0.7583.
+- Random forest: `forest-coarse` (run `20261212-204947-forest-coarse`, 36
+  candidates, 2 min 40 s) chose 300 trees, leaves of 1, a share of inputs of
+  0.3 (the top of its range) and `entropy`, 0.0489 +/- 0.0053.
+  `forest-fine` was centred on it (300 to 1,000 trees, shares 0.15 to 0.6;
+  run `20261212-205241-forest-fine`, 9 candidates, 6 min 55 s) and chose
+  1,000 trees and a share of 0.15, 0.0474 +/- 0.0043; 300 trees score 0.0476.
+  Model `forest-20261212-205957`, 12.5 s, 12.2 MB: accuracy 0.9979,
+  rejection AUC 0.9945, and the backward false trigger rate is at or below
+  0.05 from a threshold of 0.60, the only family that reaches it.
+- The saved MLP, logistic regression and random forest (and the SVM) load
+  and predict in an environment with only `wand-core` installed: no
+  PyTorch, scikit-learn or `wand-train`.
+
+Still to do: a person's reading of an exploration report and a training
+report.
 
 ## 10. MLP family tasks
 
