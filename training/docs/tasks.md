@@ -1580,7 +1580,9 @@ they work with the framework.
 - `experiments/svm/svm-fine.json`: `kFold` with 5 folds, the same comparator,
   `kernel` ["rbf"], `c` a log range from 3 to 30 with a count of 3, `gamma` a
   log range from 0.002 to 0.01 with a count of 3 and `calibrationC`
-  [0.1, 1, 10]. It enumerates 27 candidates.
+  [0.1, 1, 10]. It enumerates 27 candidates. As `Svm` 6 provides, TR-V2
+  edits it around the best candidate of the coarse run on the real data; it
+  then still enumerates 27 candidates.
 
 Metric names in comparator settings are snake case (`log_loss`).
 
