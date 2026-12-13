@@ -158,7 +158,7 @@ fields are snake case; in JSON and YAML they are camel case
 | TR-K3 | SVM experiment definitions | Completed |
 | TR-G1 | Logistic regression classifier | Completed |
 | TR-G2 | Logistic regression trainer | Completed |
-| TR-G3 | Logistic regression experiment definitions | Not started |
+| TR-G3 | Logistic regression experiment definitions | In progress |
 | TR-R1 | Random forest classifier | Not started |
 | TR-R2 | Random forest trainer | Not started |
 | TR-R3 | Random forest experiment definitions | Not started |
@@ -1851,7 +1851,7 @@ tool.
 ### TR-G3 Logistic regression experiment definitions
 
 - **Type**: feat
-- **Status**: Not started
+- **Status**: In progress
 - **Depends on**: TR-G2, TR-A5, TR-A6
 - **Requirements**: R4, N4
 - **Design**: Lr 6; TD 7
