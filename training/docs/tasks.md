@@ -159,7 +159,7 @@ fields are snake case; in JSON and YAML they are camel case
 | TR-G1 | Logistic regression classifier | Completed |
 | TR-G2 | Logistic regression trainer | Completed |
 | TR-G3 | Logistic regression experiment definitions | Completed |
-| TR-R1 | Random forest classifier | Not started |
+| TR-R1 | Random forest classifier | In progress |
 | TR-R2 | Random forest trainer | Not started |
 | TR-R3 | Random forest experiment definitions | Not started |
 | TR-V2 | Real datasets | In progress |
@@ -1892,7 +1892,7 @@ case; Python variables are snake case.
 ### TR-R1 Random forest classifier
 
 - **Type**: feat
-- **Status**: Not started
+- **Status**: In progress
 - **Depends on**: TR-L2
 - **Requirements**: R3.5, N6
 - **Design**: Rf 3.2, 7; Lib 13
