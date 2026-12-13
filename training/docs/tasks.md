@@ -147,7 +147,7 @@ fields are snake case; in JSON and YAML they are camel case
 | TR-M1 | MLP classifier | Completed |
 | TR-M2 | MLP trainer | Completed |
 | TR-M3 | MLP experiment definitions | Completed |
-| TR-K1 | SVM classifier | In progress |
+| TR-K1 | SVM classifier | Completed |
 | TR-K2 | SVM trainer | Not started |
 | TR-K3 | SVM experiment definitions | Not started |
 | TR-V2 | Real datasets | In progress |
@@ -1328,7 +1328,7 @@ other files (`docs/standards.md` section 4); Python variables are snake case.
 ### TR-K1 SVM classifier
 
 - **Type**: feat
-- **Status**: In progress
+- **Status**: Completed
 - **Depends on**: TR-L2
 - **Requirements**: R3.5, N6
 - **Design**: Svm 3.2, 3.3, 7; Lib 13
@@ -1397,24 +1397,24 @@ solver's.
 
 **Acceptance criteria.**
 
-- [ ] For a small model whose values are set by hand (three labels, a few
+- [x] For a small model whose values are set by hand (three labels, a few
       support vectors, a small number of points), the decision values and the
       probabilities equal values computed by hand in the test, for `rbf`,
       `poly` and `linear`.
-- [ ] For a model with two labels (one pair), the probabilities equal values
+- [x] For a model with two labels (one pair), the probabilities equal values
       computed by hand.
-- [ ] The probabilities sum to 1 (to 1e-6), also for inputs that make the
+- [x] The probabilities sum to 1 (to 1e-6), also for inputs that make the
       scores very large (no overflow), and the label and confidence follow
       `TR-L2`.
-- [ ] Batch and single predictions agree.
-- [ ] `load` of a saved folder finds the family with no explicit registration.
-- [ ] Each invalid `model.npz` in the list above is rejected with a message
+- [x] Batch and single predictions agree.
+- [x] `load` of a saved folder finds the family with no explicit registration.
+- [x] Each invalid `model.npz` in the list above is rejected with a message
       that names the problem (one test each).
-- [ ] A file that holds a pickled object array is rejected, and no pickle is
+- [x] A file that holds a pickled object array is rejected, and no pickle is
       ever loaded.
-- [ ] With `sklearn` made unimportable in the test (setting
+- [x] With `sklearn` made unimportable in the test (setting
       `sys.modules["sklearn"]` to `None`), a model loads and predicts.
-- [ ] A classifier built from arrays in memory predicts the same as one loaded
+- [x] A classifier built from arrays in memory predicts the same as one loaded
       from a folder holding the same arrays.
 
 **Implementation notes.** `wand_core/classifiers/svm.py`, modelled on
