@@ -1470,8 +1470,11 @@ deprecated).
    values on the fold (a two-label `decision_function` gives one column;
    make it a column of a 2-D array). Every training row thus gets out-of-fold
    decision values.
-4. Fit a scikit-learn `LogisticRegression` with `C=calibration_c` and
-   `max_iter=1000` on the out-of-fold decision values and the labels. Its
+4. Fit a scikit-learn `LogisticRegression` with the L2 penalty of
+   `C=calibration_c` and `max_iter=1000` on the out-of-fold decision values
+   and the labels. scikit-learn 1.10 deprecates `C` for `alpha = 1 / C`, which
+   gives the same results, and needs Python 3.12; pass `alpha` when the
+   installed version accepts it, otherwise `C`. Its
    classes must equal the trainer's label order (sorted label ids). With more
    than two labels, `calibrationWeights` is its `coef_` transposed and
    `calibrationBiases` its `intercept_`. With two labels, `coef_` has one row
