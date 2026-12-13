@@ -149,7 +149,7 @@ fields are snake case; in JSON and YAML they are camel case
 | TR-M3 | MLP experiment definitions | Completed |
 | TR-K1 | SVM classifier | Completed |
 | TR-K2 | SVM trainer | Completed |
-| TR-K3 | SVM experiment definitions | In progress |
+| TR-K3 | SVM experiment definitions | Completed |
 | TR-V2 | Real datasets | In progress |
 
 Dependencies, in the order work can start:
@@ -1564,7 +1564,7 @@ problems, as in `test_mlp_trainer.py`.
 ### TR-K3 SVM experiment definitions
 
 - **Type**: feat
-- **Status**: In progress
+- **Status**: Completed
 - **Depends on**: TR-K2, TR-A5, TR-A6
 - **Requirements**: R4, N4
 - **Design**: Svm 6; TD 7
@@ -1586,15 +1586,15 @@ Metric names in comparator settings are snake case (`log_loss`).
 
 **Acceptance criteria.**
 
-- [ ] Both files load with the definitions loader, their `name` equals the file
+- [x] Both files load with the definitions loader, their `name` equals the file
       name, and they enumerate 32 and 27 candidates.
-- [ ] Every candidate of both definitions passes the SVM trainer's validation.
-- [ ] A copy of `svm-coarse` with its space cut to two candidates and 2 folds
+- [x] Every candidate of both definitions passes the SVM trainer's validation.
+- [x] A copy of `svm-coarse` with its space cut to two candidates and 2 folds
       runs through `wand-train explore` on a synthetic training set and leaves
       the files of `TD` 8 with a ranking.
-- [ ] `wand-train train` on that run trains the best candidate and leaves the
+- [x] `wand-train train` on that run trains the best candidate and leaves the
       model and report of `TD` 10, and the model loads in the library.
-- [ ] The tests need no real dataset and run in seconds.
+- [x] The tests need no real dataset and run in seconds.
 
 **Implementation notes.** The test lives in
 `training/tests/test_svm_experiments.py`, modelled on
