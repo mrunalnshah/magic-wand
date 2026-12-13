@@ -157,7 +157,7 @@ fields are snake case; in JSON and YAML they are camel case
 | TR-K2 | SVM trainer | Completed |
 | TR-K3 | SVM experiment definitions | Completed |
 | TR-G1 | Logistic regression classifier | Completed |
-| TR-G2 | Logistic regression trainer | Not started |
+| TR-G2 | Logistic regression trainer | In progress |
 | TR-G3 | Logistic regression experiment definitions | Not started |
 | TR-R1 | Random forest classifier | Not started |
 | TR-R2 | Random forest trainer | Not started |
@@ -1767,7 +1767,7 @@ numpy and `json`, not with the trainer.
 ### TR-G2 Logistic regression trainer
 
 - **Type**: feat
-- **Status**: Not started
+- **Status**: In progress
 - **Depends on**: TR-A3, TR-G1
 - **Requirements**: R3.1, R3.2, R3.4, R3.6, R3.7, N1, N2, N3, N5
 - **Design**: Lr 3, 4, 7; TD 6
