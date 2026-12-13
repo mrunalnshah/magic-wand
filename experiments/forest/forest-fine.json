@@ -10,7 +10,7 @@
   "hyperparameters": {
     "treeCount": [300, 600, 1000],
     "minSamplesLeaf": [1],
-    "featureFraction": {"min": 0.04, "max": 0.12, "count": 3, "type": "log"},
-    "criterion": ["gini"]
+    "featureFraction": {"min": 0.15, "max": 0.6, "count": 3, "type": "log"},
+    "criterion": ["entropy"]
   }
 }

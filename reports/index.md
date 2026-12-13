@@ -1,5 +1,35 @@
 # Reports
 
+## forest
+
+### Explorations
+
+| Run | Date | Best candidate |
+|---|---|---|
+| [20261212-204947-forest-coarse](forest/exploration/20261212-204947-forest-coarse/report.md) | 2026-12-12 20:49 | log_loss 0.0489 |
+| [20261212-205241-forest-fine](forest/exploration/20261212-205241-forest-fine/report.md) | 2026-12-12 20:52 | log_loss 0.0474 |
+
+### Models
+
+| Model | Date | Accuracy | Rejection AUC |
+|---|---|---|---|
+| [forest-20261212-205957](forest/training/forest-20261212-205957/report.md) | 2026-12-12 20:59 | 0.9979 | 0.9945 |
+
+## logreg
+
+### Explorations
+
+| Run | Date | Best candidate |
+|---|---|---|
+| [20261212-204926-logreg-coarse](logreg/exploration/20261212-204926-logreg-coarse/report.md) | 2026-12-12 20:49 | log_loss 0.0190 |
+| [20261212-204937-logreg-fine](logreg/exploration/20261212-204937-logreg-fine/report.md) | 2026-12-12 20:49 | log_loss 0.0188 |
+
+### Models
+
+| Model | Date | Accuracy | Rejection AUC |
+|---|---|---|---|
+| [logreg-20261212-204944](logreg/training/logreg-20261212-204944/report.md) | 2026-12-12 20:49 | 0.9972 | 0.7583 |
+
 ## mlp
 
 ### Explorations
