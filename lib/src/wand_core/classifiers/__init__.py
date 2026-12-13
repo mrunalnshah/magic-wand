@@ -11,7 +11,7 @@ from wand_core.classifiers.errors import (
     UnsupportedFormatVersionError,
 )
 
-# Importing the MLP module registers the family "mlp".
+# Importing a family's module registers the family ("mlp", "svm").
 from wand_core.classifiers.mlp import MlpClassifier
 from wand_core.classifiers.registry import (
     load,
@@ -19,6 +19,7 @@ from wand_core.classifiers.registry import (
     registered_families,
     unregister_family,
 )
+from wand_core.classifiers.svm import SvmClassifier
 
 __all__ = [
     "Classifier",
@@ -29,6 +30,7 @@ __all__ = [
     "MissingDependencyError",
     "NormalizationMismatchError",
     "Prediction",
+    "SvmClassifier",
     "UnknownFamilyError",
     "UnsupportedFormatVersionError",
     "load",
