@@ -159,7 +159,7 @@ fields are snake case; in JSON and YAML they are camel case
 | TR-G1 | Logistic regression classifier | Completed |
 | TR-G2 | Logistic regression trainer | Completed |
 | TR-G3 | Logistic regression experiment definitions | Completed |
-| TR-R1 | Random forest classifier | Not started |
+| TR-R1 | Random forest classifier | Completed |
 | TR-R2 | Random forest trainer | Not started |
 | TR-R3 | Random forest experiment definitions | Not started |
 | TR-V2 | Real datasets | In progress |
@@ -1892,7 +1892,7 @@ case; Python variables are snake case.
 ### TR-R1 Random forest classifier
 
 - **Type**: feat
-- **Status**: Not started
+- **Status**: Completed
 - **Depends on**: TR-L2
 - **Requirements**: R3.5, N6
 - **Design**: Rf 3.2, 7; Lib 13
@@ -1942,21 +1942,21 @@ For a batch of `B` normalized gestures the classifier:
 
 **Acceptance criteria.**
 
-- [ ] For a small forest whose values are set by hand (two trees, three
+- [x] For a small forest whose values are set by hand (two trees, three
       labels, a small number of points), the probabilities equal values
       computed by hand in the test, including a value equal to a threshold
       (which goes left); also for two labels.
-- [ ] The probabilities sum to 1 (to 1e-6), and the label and confidence
+- [x] The probabilities sum to 1 (to 1e-6), and the label and confidence
       follow `TR-L2`.
-- [ ] Batch and single predictions agree.
-- [ ] `load` of a saved folder finds the family with no explicit
+- [x] Batch and single predictions agree.
+- [x] `load` of a saved folder finds the family with no explicit
       registration.
-- [ ] Each invalid `model.npz` in the list above is rejected with a message
+- [x] Each invalid `model.npz` in the list above is rejected with a message
       that names the problem (one test each), and a pickled object array is
       rejected.
-- [ ] With `sklearn` made unimportable in the test, a model loads and
+- [x] With `sklearn` made unimportable in the test, a model loads and
       predicts.
-- [ ] A classifier built from arrays in memory predicts the same as one
+- [x] A classifier built from arrays in memory predicts the same as one
       loaded from a folder holding the same arrays.
 
 **Implementation notes.** `wand_core/classifiers/forest.py`, modelled on
