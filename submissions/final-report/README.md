@@ -15,7 +15,7 @@ the diagrams and compile the report. Placeholders in the report are marked
 |---|---|
 | `main.tex` | The report |
 | `figures/` | Data figures, PDF (and PNG copies for a quick look) |
-| `diagrams/` | Mermaid sources of the two diagrams |
+| `diagrams/` | The two diagrams: Mermaid sources, PDF (and PNG copies) |
 | `make_figures.py` | Makes every file in `figures/` from the repository |
 
 ## Steps
@@ -27,12 +27,14 @@ the diagrams and compile the report. Placeholders in the report are marked
    uv run python submissions/final-report/make_figures.py
    ```
 
-2. Diagrams: render each `diagrams/*.mmd` to a PDF of the same name in
-   `diagrams/`, for example with the Mermaid command line tool:
+2. Diagrams: the PDFs in `diagrams/` are rendered from the `.mmd` files
+   next to them. After changing one, render it again with the Mermaid
+   command line tool (version 12 fits the page to the diagram), from
+   `diagrams/`:
 
    ```text
    npx -p @mermaid-js/mermaid-cli mmdc -i diagram-system.mmd \
-     -o diagram-system.pdf --pdfFit
+     -o diagram-system.pdf
    ```
 
 3. Upload `main.tex`, `figures/*.pdf` and `diagrams/*.pdf` to Overleaf,
