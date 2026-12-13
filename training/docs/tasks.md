@@ -160,7 +160,7 @@ fields are snake case; in JSON and YAML they are camel case
 | TR-G2 | Logistic regression trainer | Completed |
 | TR-G3 | Logistic regression experiment definitions | Completed |
 | TR-R1 | Random forest classifier | Completed |
-| TR-R2 | Random forest trainer | Not started |
+| TR-R2 | Random forest trainer | Completed |
 | TR-R3 | Random forest experiment definitions | Not started |
 | TR-V2 | Real datasets | In progress |
 
@@ -1968,7 +1968,7 @@ numpy and `json`, not with the trainer.
 ### TR-R2 Random forest trainer
 
 - **Type**: feat
-- **Status**: Not started
+- **Status**: Completed
 - **Depends on**: TR-A3, TR-R1
 - **Requirements**: R3.1, R3.2, R3.4, R3.6, R3.7, N1, N2, N3, N5
 - **Design**: Rf 3, 4, 7; TD 6
@@ -2025,20 +2025,20 @@ when `wand-train` starts.
 
 **Acceptance criteria.**
 
-- [ ] The defaults, and each unknown name, wrong kind and out-of-range value
+- [x] The defaults, and each unknown name, wrong kind and out-of-range value
       above, behave as `TR-A3` requires.
-- [ ] On a synthetic set of distinct shapes, the forest reaches high
+- [x] On a synthetic set of distinct shapes, the forest reaches high
       accuracy (a threshold stated in the test).
-- [ ] The classifier's probabilities equal the solver's `predict_proba` to
+- [x] The classifier's probabilities equal the solver's `predict_proba` to
       1e-9, for two labels and for three or more, and with `max_depth` set.
-- [ ] Two runs with the same seed give identical saved arrays; two seeds give
+- [x] Two runs with the same seed give identical saved arrays; two seeds give
       different ones.
-- [ ] `node_count` equals the number of saved nodes, and `mean_depth` is
+- [x] `node_count` equals the number of saved nodes, and `mean_depth` is
       reported.
-- [ ] The saved folder loads with the library's `load`, with `sklearn` made
+- [x] The saved folder loads with the library's `load`, with `sklearn` made
       unimportable, and predicts the same probabilities as the trainer.
-- [ ] `wand-train` knows the family `forest` without a test registering it.
-- [ ] The tests use small data and run in seconds, and the tests of the
+- [x] `wand-train` knows the family `forest` without a test registering it.
+- [x] The tests use small data and run in seconds, and the tests of the
       whole repository pass.
 
 **Implementation notes.** `wand_train/trainers/forest.py`; register it in
