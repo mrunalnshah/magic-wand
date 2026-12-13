@@ -157,7 +157,7 @@ fields are snake case; in JSON and YAML they are camel case
 | TR-K2 | SVM trainer | Completed |
 | TR-K3 | SVM experiment definitions | Completed |
 | TR-G1 | Logistic regression classifier | Completed |
-| TR-G2 | Logistic regression trainer | Not started |
+| TR-G2 | Logistic regression trainer | Completed |
 | TR-G3 | Logistic regression experiment definitions | Not started |
 | TR-R1 | Random forest classifier | Not started |
 | TR-R2 | Random forest trainer | Not started |
@@ -1767,7 +1767,7 @@ numpy and `json`, not with the trainer.
 ### TR-G2 Logistic regression trainer
 
 - **Type**: feat
-- **Status**: Not started
+- **Status**: Completed
 - **Depends on**: TR-A3, TR-G1
 - **Requirements**: R3.1, R3.2, R3.4, R3.6, R3.7, N1, N2, N3, N5
 - **Design**: Lr 3, 4, 7; TD 6
@@ -1824,22 +1824,22 @@ when `wand-train` starts.
 
 **Acceptance criteria.**
 
-- [ ] The defaults, and each unknown name, wrong kind and out-of-range value
+- [x] The defaults, and each unknown name, wrong kind and out-of-range value
       above, behave as `TR-A3` requires.
-- [ ] The means and deviations come from the training set given; a constant
+- [x] The means and deviations come from the training set given; a constant
       input is saved with deviation 1.
-- [ ] On a synthetic set of distinct shapes, the model reaches high accuracy
+- [x] On a synthetic set of distinct shapes, the model reaches high accuracy
       (a threshold stated in the test).
-- [ ] The classifier's probabilities equal the solver's `predict_proba` to
+- [x] The classifier's probabilities equal the solver's `predict_proba` to
       1e-6, for two labels and for three or more.
-- [ ] Two runs give identical saved arrays.
-- [ ] `iterations_run` and `iteration_limit_hits` are reported;
+- [x] Two runs give identical saved arrays.
+- [x] `iterations_run` and `iteration_limit_hits` are reported;
       `iteration_limit_hits` is 1 when `fit` is called directly with a limit
       the solver reaches.
-- [ ] The saved folder loads with the library's `load`, with `sklearn` made
+- [x] The saved folder loads with the library's `load`, with `sklearn` made
       unimportable, and predicts the same probabilities as the trainer.
-- [ ] `wand-train` knows the family `logreg` without a test registering it.
-- [ ] The tests use small data and run in seconds, and the tests of the
+- [x] `wand-train` knows the family `logreg` without a test registering it.
+- [x] The tests use small data and run in seconds, and the tests of the
       whole repository pass.
 
 **Implementation notes.** `wand_train/trainers/logreg.py`; register it in
