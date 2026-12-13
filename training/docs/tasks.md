@@ -156,7 +156,7 @@ fields are snake case; in JSON and YAML they are camel case
 | TR-K1 | SVM classifier | Completed |
 | TR-K2 | SVM trainer | Completed |
 | TR-K3 | SVM experiment definitions | Completed |
-| TR-G1 | Logistic regression classifier | Not started |
+| TR-G1 | Logistic regression classifier | In progress |
 | TR-G2 | Logistic regression trainer | Not started |
 | TR-G3 | Logistic regression experiment definitions | Not started |
 | TR-R1 | Random forest classifier | Not started |
@@ -1704,7 +1704,7 @@ because the trainer saves what it loads and predicts with it. Array names in
 ### TR-G1 Logistic regression classifier
 
 - **Type**: feat
-- **Status**: Not started
+- **Status**: In progress
 - **Depends on**: TR-L2
 - **Requirements**: R3.5, N6
 - **Design**: Lr 3.2, 7; Lib 13
