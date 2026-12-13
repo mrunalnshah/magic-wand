@@ -158,7 +158,7 @@ fields are snake case; in JSON and YAML they are camel case
 | TR-K3 | SVM experiment definitions | Completed |
 | TR-G1 | Logistic regression classifier | Completed |
 | TR-G2 | Logistic regression trainer | Completed |
-| TR-G3 | Logistic regression experiment definitions | Not started |
+| TR-G3 | Logistic regression experiment definitions | Completed |
 | TR-R1 | Random forest classifier | Not started |
 | TR-R2 | Random forest trainer | Not started |
 | TR-R3 | Random forest experiment definitions | Not started |
@@ -1851,7 +1851,7 @@ tool.
 ### TR-G3 Logistic regression experiment definitions
 
 - **Type**: feat
-- **Status**: Not started
+- **Status**: Completed
 - **Depends on**: TR-G2, TR-A5, TR-A6
 - **Requirements**: R4, N4
 - **Design**: Lr 6; TD 7
@@ -1868,14 +1868,14 @@ that they work with the framework.
 
 **Acceptance criteria.**
 
-- [ ] Both files load with the definitions loader, their `name` equals the
+- [x] Both files load with the definitions loader, their `name` equals the
       file name, and they enumerate 8 and 7 candidates.
-- [ ] Every candidate of both definitions passes the trainer's validation.
-- [ ] A copy of `logreg-coarse` cut to two candidates and 2 folds runs
+- [x] Every candidate of both definitions passes the trainer's validation.
+- [x] A copy of `logreg-coarse` cut to two candidates and 2 folds runs
       through `wand-train explore` on a synthetic training set, and
       `wand-train train` on that run leaves a model that loads in the
       library.
-- [ ] The tests need no real dataset and run in seconds.
+- [x] The tests need no real dataset and run in seconds.
 
 **Implementation notes.** The test lives in
 `training/tests/test_logreg_experiments.py`, modelled on
