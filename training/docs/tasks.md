@@ -161,7 +161,7 @@ fields are snake case; in JSON and YAML they are camel case
 | TR-G3 | Logistic regression experiment definitions | Completed |
 | TR-R1 | Random forest classifier | Completed |
 | TR-R2 | Random forest trainer | Completed |
-| TR-R3 | Random forest experiment definitions | Not started |
+| TR-R3 | Random forest experiment definitions | Completed |
 | TR-V2 | Real datasets | In progress |
 
 Dependencies, in the order work can start:
@@ -2050,7 +2050,7 @@ already a dependency of the training tool.
 ### TR-R3 Random forest experiment definitions
 
 - **Type**: feat
-- **Status**: Not started
+- **Status**: Completed
 - **Depends on**: TR-R2, TR-A5, TR-A6
 - **Requirements**: R4, N4
 - **Design**: Rf 6; TD 7
@@ -2071,14 +2071,14 @@ that they work with the framework.
 
 **Acceptance criteria.**
 
-- [ ] Both files load with the definitions loader, their `name` equals the
+- [x] Both files load with the definitions loader, their `name` equals the
       file name, and they enumerate 36 and 9 candidates.
-- [ ] Every candidate of both definitions passes the trainer's validation.
-- [ ] A copy of `forest-coarse` cut to two candidates and 2 folds runs
+- [x] Every candidate of both definitions passes the trainer's validation.
+- [x] A copy of `forest-coarse` cut to two candidates and 2 folds runs
       through `wand-train explore` on a synthetic training set, and
       `wand-train train` on that run leaves a model that loads in the
       library.
-- [ ] The tests need no real dataset and run in seconds.
+- [x] The tests need no real dataset and run in seconds.
 
 **Implementation notes.** The test lives in
 `training/tests/test_forest_experiments.py`, modelled on
