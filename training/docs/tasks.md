@@ -1050,13 +1050,13 @@ what was found in `docs/notes.md` or in the task.
       `mlp-fine` around its best candidate, and the best candidate of the
       fine run is trained; the times and the chosen hyperparameters are
       recorded.
-- [ ] For the SVM, `svm-coarse` is run on the real training data, then
+- [x] For the SVM, `svm-coarse` is run on the real training data, then
       `svm-fine` edited around its best candidate, and the best candidate of
       the fine run is trained; the times, the chosen hyperparameters and the
       test results are recorded.
 - [ ] A saved MLP loads and predicts in an environment where PyTorch is not
       installed (N6).
-- [ ] A saved SVM loads and predicts in an environment where scikit-learn is
+- [x] A saved SVM loads and predicts in an environment where scikit-learn is
       not installed (N6).
 - [ ] A person reads one exploration report and one training report and
       confirms they are understandable.
@@ -1083,6 +1083,38 @@ Still to do: `mlp-fine` (raise `maxEpochs` first, because of the capped fits),
 the training run of the best candidate, loading the saved MLP where PyTorch is
 not installed, and a person's reading of an exploration report and a training
 report.
+
+**Progress (2026-12-12), SVM.** The training data was rebuilt before these
+runs (7,101 gestures, fingerprint `6bfd0c2d772c`), so the `mlp-coarse` run
+above no longer matches it and must be repeated before an MLP is trained from
+it. Done for the SVM:
+
+- `svm-coarse`: run `20261212-194628-svm-coarse`, 32 candidates by 5 folds,
+  3 min 50 s start to finish, 225 s of training. Best by log loss: `poly`,
+  `c` 10, `gamma` 0.01, 0.0105 +/- 0.0019; `c` 100 gives the same model and
+  `c` 1 is within the spread. The best `rbf` candidate (`c` 100, `gamma`
+  0.001) scores 0.0132. `gamma` 0.1 is clearly the weakest for `rbf`. No fit
+  reached the iteration limit.
+- `svm-fine` was centred on that candidate (`poly`, `c` 10, `gamma` 0.003 to
+  0.03, `degree` 2 to 4, `calibrationC` 0.1 to 10): run
+  `20261212-195047-svm-fine`, 27 candidates by 5 folds, 44 s. Best:
+  candidate 24, `poly`, `c` 10, `gamma` 0.03, `degree` 3, `calibrationC` 10,
+  0.0085 +/- 0.0028. The next four candidates are within one standard
+  deviation, and `gamma` and `calibrationC` sit at the top of their ranges;
+  `gamma` 0.1 scored worse in the coarse run.
+- `wand-train train` of that candidate: model `svm-20261212-195143`, 3.3 s.
+  On the 1,421 test gestures: accuracy 0.9979, macro precision, recall and F1
+  0.9979, log loss 0.0090, mean label AUC 1.0000, 3 errors. The rejection AUC
+  is 0.7046 and no threshold keeps the backward false trigger rate at or
+  below 0.05: at a threshold of 0.95 it is still 0.75. Many backward spells
+  are classified as one other spell with high confidence (backward `revelio`
+  as `silencio` 152 of 202 times, backward `silencio` as `revelio` 173 of
+  203), which suggests that some spells are close to the reverse of others.
+  Classification takes 0.054 ms per gesture.
+- The saved SVM (`model.npz`, 0.96 MB) loads and predicts in an environment
+  with only `wand-core` installed: no scikit-learn, PyTorch or `wand-train`.
+
+Still to do for the SVM: a person's reading of its reports.
 
 ## 10. MLP family tasks
 
@@ -1580,7 +1612,9 @@ they work with the framework.
 - `experiments/svm/svm-fine.json`: `kFold` with 5 folds, the same comparator,
   `kernel` ["rbf"], `c` a log range from 3 to 30 with a count of 3, `gamma` a
   log range from 0.002 to 0.01 with a count of 3 and `calibrationC`
-  [0.1, 1, 10]. It enumerates 27 candidates.
+  [0.1, 1, 10]. It enumerates 27 candidates. As `Svm` 6 provides, TR-V2
+  edits it around the best candidate of the coarse run on the real data; it
+  then still enumerates 27 candidates.
 
 Metric names in comparator settings are snake case (`log_loss`).
 

@@ -8,9 +8,10 @@
     "settings": {"metric": "log_loss", "direction": "min"}
   },
   "hyperparameters": {
-    "kernel": ["rbf"],
-    "c": {"min": 3, "max": 30, "count": 3, "type": "log"},
-    "gamma": {"min": 0.002, "max": 0.01, "count": 3, "type": "log"},
+    "kernel": ["poly"],
+    "c": [10],
+    "gamma": {"min": 0.003, "max": 0.03, "count": 3, "type": "log"},
+    "degree": [2, 3, 4],
     "calibrationC": [0.1, 1, 10]
   }
 }
