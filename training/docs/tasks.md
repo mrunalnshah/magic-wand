@@ -160,7 +160,7 @@ fields are snake case; in JSON and YAML they are camel case
 | TR-G2 | Logistic regression trainer | Completed |
 | TR-G3 | Logistic regression experiment definitions | Completed |
 | TR-R1 | Random forest classifier | Completed |
-| TR-R2 | Random forest trainer | Not started |
+| TR-R2 | Random forest trainer | In progress |
 | TR-R3 | Random forest experiment definitions | Not started |
 | TR-V2 | Real datasets | In progress |
 
@@ -1968,7 +1968,7 @@ numpy and `json`, not with the trainer.
 ### TR-R2 Random forest trainer
 
 - **Type**: feat
-- **Status**: Not started
+- **Status**: In progress
 - **Depends on**: TR-A3, TR-R1
 - **Requirements**: R3.1, R3.2, R3.4, R3.6, R3.7, N1, N2, N3, N5
 - **Design**: Rf 3, 4, 7; TD 6
