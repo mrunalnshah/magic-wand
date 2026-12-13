@@ -11,7 +11,9 @@ from wand_core.classifiers.errors import (
     UnsupportedFormatVersionError,
 )
 
-# Importing a family's module registers the family ("mlp", "svm").
+# Importing a family's module registers the family ("mlp", "svm",
+# "logreg").
+from wand_core.classifiers.logreg import LogregClassifier
 from wand_core.classifiers.mlp import MlpClassifier
 from wand_core.classifiers.registry import (
     load,
@@ -25,6 +27,7 @@ __all__ = [
     "Classifier",
     "ClassifierError",
     "InvalidClassifierFileError",
+    "LogregClassifier",
     "MlpClassifier",
     "MissingClassifierFileError",
     "MissingDependencyError",
