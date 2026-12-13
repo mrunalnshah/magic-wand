@@ -1,0 +1,15 @@
+%% Figure: live use (inference), five stages run on every frame.
+%% Render: npx -p @mermaid-js/mermaid-cli mmdc -i diagram-inference.mmd -o diagram-inference.pdf --pdfFit
+flowchart LR
+    classDef stage fill:#eef3fa,stroke:#4C72B0,color:#1a1a1a
+    classDef io fill:#f5f5f5,stroke:#999999,color:#1a1a1a
+    classDef yes fill:#eaf6ec,stroke:#2a9d4b,color:#1a1a1a
+    classDef no fill:#fdecec,stroke:#d62728,color:#1a1a1a
+
+    cam["Camera<br/>frame + time"]:::io --> vis["1 · Vision<br/>find the ball<br/>(the tip)"]:::stage
+    vis -->|"tip x, y, t"| mot["2 · Motion detection<br/>speed up = start<br/>slow down = end"]:::stage
+    mot -->|"one gesture<br/>(~44 positions)"| norm["3 · Normalization<br/>190 numbers"]:::stage
+    norm --> cls["4 · Classifier<br/>spell +<br/>confidence"]:::stage
+    cls --> act{"5 · Action trigger<br/>confidence above<br/>threshold?"}:::stage
+    act -->|yes| eff["Play the<br/>spell's effect"]:::yes
+    act -->|no| none["Not<br/>recognized"]:::no

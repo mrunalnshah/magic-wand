@@ -1,0 +1,31 @@
+%% Figure: the three subsystems and the shared library.
+%% Render: npx -p @mermaid-js/mermaid-cli mmdc -i diagram-system.mmd -o diagram-system.pdf --pdfFit
+flowchart LR
+    classDef app fill:#eef3fa,stroke:#4C72B0,color:#1a1a1a
+    classDef store fill:#fff7e6,stroke:#c98a1b,color:#1a1a1a
+    classDef lib fill:#eaf6ec,stroke:#2a9d4b,color:#1a1a1a
+
+    subgraph DC["1 · Data collection app"]
+        direction TB
+        cal["Calibrate<br/>ball color + motion"] --> rec["Record and label<br/>gestures"]
+    end
+    subgraph TR["2 · Training tool"]
+        direction TB
+        con["Consolidate"] --> exp["Explore<br/>hyperparameters"] --> fit["Train and<br/>evaluate"]
+    end
+    subgraph INF["3 · Live app (inference)"]
+        direction TB
+        live["Recognize spells<br/>in real time"]
+    end
+
+    data[("Datasets<br/>7,101 gestures")]:::store
+    models[("Trained<br/>classifiers")]:::store
+    lib["Shared library: vision, motion detection,<br/>normalization, classifiers"]:::lib
+
+    rec --> data --> con
+    fit --> models --> live
+    lib -.-> DC
+    lib -.-> TR
+    lib -.-> INF
+
+    class cal,rec,con,exp,fit,live app
