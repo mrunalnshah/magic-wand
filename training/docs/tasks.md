@@ -147,7 +147,7 @@ fields are snake case; in JSON and YAML they are camel case
 | TR-M1 | MLP classifier | Completed |
 | TR-M2 | MLP trainer | Completed |
 | TR-M3 | MLP experiment definitions | Completed |
-| TR-K1 | SVM classifier | Not started |
+| TR-K1 | SVM classifier | In progress |
 | TR-K2 | SVM trainer | Not started |
 | TR-K3 | SVM experiment definitions | Not started |
 | TR-V2 | Real datasets | In progress |
@@ -1328,7 +1328,7 @@ other files (`docs/standards.md` section 4); Python variables are snake case.
 ### TR-K1 SVM classifier
 
 - **Type**: feat
-- **Status**: Not started
+- **Status**: In progress
 - **Depends on**: TR-L2
 - **Requirements**: R3.5, N6
 - **Design**: Svm 3.2, 3.3, 7; Lib 13
