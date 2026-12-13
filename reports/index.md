@@ -6,11 +6,14 @@
 
 | Run | Date | Best candidate |
 |---|---|---|
-| [20261205-224452-mlp-coarse](mlp/exploration/20261205-224452-mlp-coarse/report.md) | 2026-12-05 22:44 | log_loss 0.0109 |
+| [20261212-203939-mlp-coarse](mlp/exploration/20261212-203939-mlp-coarse/report.md) | 2026-12-12 20:39 | log_loss 0.0135 |
+| [20261212-204256-mlp-fine](mlp/exploration/20261212-204256-mlp-fine/report.md) | 2026-12-12 20:42 | log_loss 0.0130 |
 
 ### Models
 
-None.
+| Model | Date | Accuracy | Rejection AUC |
+|---|---|---|---|
+| [mlp-20261212-204456](mlp/training/mlp-20261212-204456/report.md) | 2026-12-12 20:44 | 0.9979 | 0.9680 |
 
 ## svm
 
