@@ -148,7 +148,7 @@ fields are snake case; in JSON and YAML they are camel case
 | TR-M2 | MLP trainer | Completed |
 | TR-M3 | MLP experiment definitions | Completed |
 | TR-K1 | SVM classifier | Completed |
-| TR-K2 | SVM trainer | Not started |
+| TR-K2 | SVM trainer | Completed |
 | TR-K3 | SVM experiment definitions | Not started |
 | TR-V2 | Real datasets | In progress |
 
@@ -1427,7 +1427,7 @@ checking that their shape is `()`.
 ### TR-K2 SVM trainer
 
 - **Type**: feat
-- **Status**: Not started
+- **Status**: Completed
 - **Depends on**: TR-A3, TR-K1
 - **Requirements**: R3.1, R3.2, R3.4, R3.6, R3.7, N1, N2, N3, N5
 - **Design**: Svm 3, 4, 7; TD 6
@@ -1470,8 +1470,11 @@ deprecated).
    values on the fold (a two-label `decision_function` gives one column;
    make it a column of a 2-D array). Every training row thus gets out-of-fold
    decision values.
-4. Fit a scikit-learn `LogisticRegression` with `C=calibration_c` and
-   `max_iter=1000` on the out-of-fold decision values and the labels. Its
+4. Fit a scikit-learn `LogisticRegression` with the L2 penalty of
+   `C=calibration_c` and `max_iter=1000` on the out-of-fold decision values
+   and the labels. scikit-learn 1.10 deprecates `C` for `alpha = 1 / C`, which
+   gives the same results, and needs Python 3.12; pass `alpha` when the
+   installed version accepts it, otherwise `C`. Its
    classes must equal the trainer's label order (sorted label ids). With more
    than two labels, `calibrationWeights` is its `coef_` transposed and
    `calibrationBiases` its `intercept_`. With two labels, `coef_` has one row
@@ -1518,38 +1521,38 @@ library registers its own loader when `wand_core.classifiers` is imported
 
 **Acceptance criteria.**
 
-- [ ] The defaults, and each unknown name, wrong kind and out-of-range value
+- [x] The defaults, and each unknown name, wrong kind and out-of-range value
       above, behave as `TR-A3` requires (one test for each kind of error).
-- [ ] The means and deviations come from the training set given: with an
+- [x] The means and deviations come from the training set given: with an
       evaluation set whose values differ greatly from the training set, the
       saved means equal those of the training set. A constant input is saved
       with deviation 1.
-- [ ] The calibration folds cover every training row once, are stratified
+- [x] The calibration folds cover every training row once, are stratified
       (each label's count per fold differs by at most one), and the number of
       folds follows step 2; training with two different evaluation sets gives
       identical arrays.
-- [ ] A label with a single gesture is rejected with a clear error.
-- [ ] On a synthetic set of distinct shapes, the trained SVM reaches high
+- [x] A label with a single gesture is rejected with a clear error.
+- [x] On a synthetic set of distinct shapes, the trained SVM reaches high
       accuracy (a threshold stated in the test, far above chance), for each
       kernel.
-- [ ] The classifier's decision values equal the solver's `decision_function`
+- [x] The classifier's decision values equal the solver's `decision_function`
       to 1e-8, for two labels and for three or more.
-- [ ] Two runs with the same seed give identical saved arrays.
-- [ ] `macro_precision` and `macro_recall` equal hand-computed values for a
+- [x] Two runs with the same seed give identical saved arrays.
+- [x] `macro_precision` and `macro_recall` equal hand-computed values for a
       small case, including a label that is never predicted;
       `support_vector_count` equals the rows of `supportVectors`;
       `iteration_limit_hits` is 0 on the synthetic set and at least 1 when
       `fit` is called directly with `max_iterations` of 1.
-- [ ] The saved folder loads with the library's `load`, with `sklearn` made
+- [x] The saved folder loads with the library's `load`, with `sklearn` made
       unimportable, and predicts the same probabilities as the trainer (to
       1e-5), the probabilities sum to 1, and `model.npz` loads with pickling
       disabled.
-- [ ] `wand-train` knows the family `svm` without a test registering it, next
+- [x] `wand-train` knows the family `svm` without a test registering it, next
       to `mlp`.
-- [ ] `scikit-learn` is declared in `training/pyproject.toml` (added with
+- [x] `scikit-learn` is declared in `training/pyproject.toml` (added with
       `uv add --package wand-train "scikit-learn>=1.6"`), `uv.lock` is up to
       date, and the tests of the whole repository pass.
-- [ ] The tests use small data and run in seconds.
+- [x] The tests use small data and run in seconds.
 
 **Implementation notes.** `wand_train/trainers/svm.py`; register it in
 `trainers/builtin.py`. Use `StratifiedKFold(n_splits=folds, shuffle=True,
