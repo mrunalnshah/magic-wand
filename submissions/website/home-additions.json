@@ -1,0 +1,6 @@
+{
+  "shipped (add at the top)": { "title": "Magic Wand · webcam spells", "result": "99.4% test accuracy", "href": "entry.html?section=projects&id=magic-wand" },
+  "log (add at the top)": { "date": "2026-12", "text": "shipped Magic Wand, a webcam spell recognizer, for EECE5644" },
+  "status, replace the last-shipped line": { "label": "last shipped", "text": "Magic Wand, webcam spell recognition <a href='entry.html?section=projects&id=magic-wand'>[read the build →]</a>" },
+  "status.updated": "Dec 2026"
+}

@@ -1,41 +1,32 @@
 # Final Report
 
-> **Version** 3 | **Updated** 2026-12-12 | **Draft**
+> **Version** 7 | **Updated** 2026-12-15 | **Draft**
 
 ## Overview
 
-This folder holds the source of the final report: `main.tex`, the data
-figures and the Mermaid diagrams. It says how to rebuild the figures, render
-the diagrams and compile the report. Placeholders in the report are marked
-`TODO` (red in the PDF); search for `TODO` before submitting.
+This folder holds the source of the final report: `main.tex` and its
+figures. It says how to rebuild the figures and compile the report.
 
 ## Contents
 
 | Path | Content |
 |---|---|
 | `main.tex` | The report |
-| `figures/` | Data figures, PDF (and PNG copies for a quick look) |
-| `diagrams/` | The two diagrams: Mermaid sources, PDF (and PNG copies) |
+| `figures/` | Every figure, PDF (and PNG copies for a quick look). The `arch-*` diagrams are redrawn from `docs/architecture.md` |
 | `make_figures.py` | Makes every file in `figures/` from the repository |
 
 ## Steps
 
-1. Data figures, from the repository root. They read `training-data/` and
-   the stored training run of each model in `reports/<family>/training/`:
+1. Figures, from the repository root. They read `training-data/`, the
+   stored searches in `reports/<family>/exploration/`, the training run
+   of each model in `reports/<family>/training/`, and the settings of the
+   one session that the pipeline figure replays, in `data/`. The MLP runs
+   are Vamshi's (seed 7536), copied from his repository; the others use
+   seed 42:
 
    ```text
    uv run python submissions/final-report/make_figures.py
    ```
 
-2. Diagrams: the PDFs in `diagrams/` are rendered from the `.mmd` files
-   next to them. After changing one, render it again with the Mermaid
-   command line tool (version 12 fits the page to the diagram), from
-   `diagrams/`:
-
-   ```text
-   npx -p @mermaid-js/mermaid-cli mmdc -i diagram-system.mmd \
-     -o diagram-system.pdf
-   ```
-
-3. Upload `main.tex`, `figures/*.pdf` and `diagrams/*.pdf` to Overleaf,
-   keeping the two folders, and compile with pdfLaTeX.
+2. Upload `main.tex` and `figures/*.pdf` to Overleaf, keeping the
+   `figures/` folder, and compile with pdfLaTeX.
