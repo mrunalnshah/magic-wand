@@ -1,6 +1,6 @@
 # Training Subsystem - Tasks
 
-> **Version** 5 | **Updated** 2026-12-12 | **Draft**
+> **Version** 6 | **Updated** 2026-12-27 | **Draft**
 
 ## 1. Overview
 
@@ -162,7 +162,7 @@ fields are snake case; in JSON and YAML they are camel case
 | TR-R1 | Random forest classifier | Completed |
 | TR-R2 | Random forest trainer | Completed |
 | TR-R3 | Random forest experiment definitions | Completed |
-| TR-V2 | Real datasets | In progress |
+| TR-V2 | Real datasets | Completed |
 
 Dependencies, in the order work can start:
 
@@ -1078,7 +1078,7 @@ the synthetic dataset helper of TR-A1.
 ### TR-V2 Real datasets
 
 - **Type**: test
-- **Status**: In progress
+- **Status**: Completed
 - **Depends on**: TR-V1, DC-F3, TR-M3, TR-K3, TR-G3, TR-R3, and the tasks
   of any other family
 - **Requirements**: N4
@@ -1115,8 +1115,9 @@ what was found in `docs/notes.md` or in the task.
       loads where scikit-learn is not installed (N6).
 - [x] The same for the random forest, with `forest-coarse` and
       `forest-fine`.
-- [ ] A person reads one exploration report and one training report and
-      confirms they are understandable.
+- [x] A person reads one exploration report and one training report and
+      confirms they are understandable. (The team read the reports of all
+      four families to write the final report, `submissions/final-report/`.)
 - [x] The committed `training-data/` matches the committed datasets (`check`
       passes) before a pull request merges.
 

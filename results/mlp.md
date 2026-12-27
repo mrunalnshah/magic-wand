@@ -1,6 +1,12 @@
 # MLP Results
 
-> **Version** 1 | **Updated** 2026-12-12 | **Draft**
+> **Version** 2 | **Updated** 2026-12-27 | **Final**
+
+> **Not the final MLP.** This file describes our MLP run with seed 42
+> (`mlp-20261212-204456`). The final report, the slides and the live app use
+> Vamshi's run with seed 7536, selected by `experiments/mlp/protocol.md`:
+> `reports/mlp/training/mlp-20261213-102720/report.md` (test accuracy
+> 0.9944, rejection AUC 0.903) and the model `models/mlp/mlp-20261213-102720`.
 
 ## Overview
 
